@@ -37,6 +37,9 @@ class Page(HTMLParser):
         self.tags, self.active, self.targets = Counter(), set(), set()
         self.rows, self.marks = [], []
         self.logo_locations = set()
+        self.hero_classes = set()
+        self.in_hero = False
+        self.button_tag = None
         self.feed((ROOT / path).read_text(encoding="utf-8"))
         self.close()
         self.base = urljoin(urljoin(BASE, path), self.bases[0]) if self.bases else ""
@@ -55,6 +58,17 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        classes = a.get("class", "").split()
+        if tag == "section" and "hero" in classes:
+            self.in_hero = True
+        if self.in_hero:
+            self.hero_classes.update(classes)
+            check(tag != "button" and a.get("role") != "button", f"{self.path}: unexpected hero button")
+        if tag == "button" or a.get("role") == "button" or (tag == "a" and "pill" in classes):
+            self.button_tag = tag
+            self.button_text = ""
+            check(tidy(a.get("aria-label", "")).casefold() != "all publications",
+                  f"{self.path}: unexpected All publications button")
         self.tags[tag] += 1
         if tag in ("title", "main", "h1", "script", "style", "pre", "header", "footer"):
             self.active.add(tag)
@@ -91,10 +105,18 @@ class Page(HTMLParser):
         return urlsplit(urljoin(BASE, url)).path == urlsplit(urljoin(BASE, LOGO)).path
 
     def handle_endtag(self, tag):
+        if tag == "section":
+            self.in_hero = False
+        if tag == self.button_tag:
+            check(tidy(self.button_text).casefold() != "all publications",
+                  f"{self.path}: unexpected All publications button")
+            self.button_tag = None
         self.active.discard(tag)
 
     def handle_data(self, data):
         if not self.active.intersection(("script", "style")):
+            if self.button_tag:
+                self.button_text += data
             for tag in self.active:
                 self.text[tag] += data + " "
 
@@ -149,6 +171,11 @@ if ARCHIVE in pages:
 if "index.html" in pages:
     home = tidy(pages["index.html"].text["main"]).casefold()
     check("how can we edit text inside an image" not in home, "TextFX spotlight still on home page")
+    hero = pages["index.html"].hero_classes
+    check(any("cloud" in name for name in hero), "Missing hero clouds")
+    check({"pencil", "sketch"} <= hero, "Missing hero pencil or sketch")
+    check(not hero.intersection({"magnify", "loupe", "motion-controls", "pause-motion", "replay-motion"}),
+          "Retired zoom or playback controls in hero")
 if "about/index.html" in pages:
     about = tidy(pages["about/index.html"].text["main"]).casefold()
     check("why a yaazhi" not in about, "Yaazhi explanation still on About page")

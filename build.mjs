@@ -52,7 +52,6 @@ for (const p of papers) {
 }
 
 const glyphs = {
-  replay:'M3 10a9 9 0 1 1 1.7 7M3 4v6h6', pause:'M8 5v14M16 5v14', play:'M6 4l13 8-13 8Z', lens:'M16.5 16.5 21 21M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM7 10.5h7m-3.5-3.5v7',
   right:'M4 12h16m-7-7 7 7-7 7', up:'M12 20V4m-7 7 7-7 7 7', out:'M5.5 18.5l13-13M7 5.5h11.5V17',
   chevron:'m6.5 9 5.5 5.5L17.5 9', close:'M5 5l14 14M19 5 5 19', menu:'M3 6h18M3 12h18M3 18h18',
   search:'M16.5 16.5 21 21M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z',
@@ -164,11 +163,13 @@ const hero = `<section class="hero" aria-label="Our mission">
       <p>We study how AI can help people bring ideas to life and own what they create.</p>
     </div>
     <div class="hero-art">
-      <i class="blue-dot" aria-hidden="true"></i>
       <div class="sculpture">
-        <div class="artwork"><img src="assets/yaazhi.webp" alt="A Yaazhi with a lion’s body and a curled elephant trunk, reimagined in glass." fetchpriority="high" width="1080" height="1080">
-        <div class="loupe" aria-hidden="true"></div></div>
-        <button class="magnify circle" type="button" aria-label="Magnify the Yaazhi" aria-pressed="false" title="Magnify the Yaazhi">${icon('lens')}${icon('close')}</button>
+        <img class="cloud cloud-far" src="assets/cloud.svg" width="180" height="100" alt="">
+        <img class="cloud cloud-step" src="assets/cloud.svg" width="180" height="100" alt="">
+        <div class="artwork"><img src="assets/yaazhi.webp" alt="A glass Yaazhi bats a small cloud with its front paws." fetchpriority="high" width="1080" height="1080"></div>
+        <img class="cloud cloud-paw" src="assets/cloud.svg" width="180" height="100" alt="">
+        <img class="cloud cloud-near" src="assets/cloud.svg" width="180" height="100" alt="">
+        <i class="blue-dot" aria-hidden="true"></i>
       </div>
     </div>
     <svg class="flight-path" aria-hidden="true" viewBox="0 0 425 185" fill="none">
@@ -176,16 +177,11 @@ const hero = `<section class="hero" aria-label="Our mission">
       <path pathLength="1" d="M19 80Q15 91 11 100L32 103"/>
     </svg>
     <div class="drawing" aria-hidden="true">
-      <svg class="sketch" viewBox="0 0 200 90" fill="none">
-        <path pathLength="1" d="M3 78C44 49 111 32 112 54C114 81 51 79 71 55C94 28 148 53 197 7"/>
+      <svg class="sketch" viewBox="0 0 400 100" preserveAspectRatio="none" fill="none">
+        <path pathLength="1" vector-effect="non-scaling-stroke" d="M0 65C78 18 147 106 249 76C310 58 319 23 292 29C261 36 263 82 322 55Q372 34 400 0"/>
       </svg>
       <i class="gold-dot"></i>
       <img class="pencil" src="${imageUrl('pencil')}" alt="" width="1672" height="941" fetchpriority="high">
-    </div>
-
-    <div class="motion-controls" role="group" aria-label="Animation controls" hidden>
-      <button type="button" class="replay-motion" aria-label="Replay animation" title="Replay animation">${icon('replay')}${icon('play')}<span>Replay</span></button>
-      <button type="button" class="pause-motion" aria-label="Pause animation" title="Pause animation">${icon('pause')}${icon('play')}</button>
     </div>
   </div>
 </section>`;
@@ -205,14 +201,14 @@ const areaRows = themes.map(([area,desc,color])=>`<details class="topic reveal" 
 page('','',brand,'Research on AI tools that help people bring their ideas to life and keep control of what they create.', `
 ${hero}
 <section class="wrap featured" id="featured">
-  <div class="section-heading"><h2>Featured research</h2>${pill('publications/','All publications')}</div>
+  <div class="section-heading reveal"><h2>Featured research</h2></div>
   <div class="card-grid">${papers.filter(p=>p.art).slice(0,3).map(feature).join('')}</div>
 </section>
 <section class="wrap split block" id="areas">
   <h2 class="reveal">Research areas</h2><div>${areaRows}</div>
 </section>
 <section class="wrap block latest">
-  <div class="section-heading"><h2>From the blog</h2>${pill('blog/','All articles')}</div>
+  <div class="section-heading reveal"><h2>From the blog</h2>${pill('blog/','All articles')}</div>
   <div class="essay-grid">${essays.slice(0,2).map(story).join('')}</div>
 </section>`);
 
@@ -312,7 +308,6 @@ for (const p of papers) {
   const meta = Object.entries({citation_title:p.title,citation_author:p.authors,citation_publication_date:p.year,citation_doi:p.doi}).flatMap(([k,v])=>[v].flat().filter(Boolean).map(value=>`<meta name="${k}" content="${esc(value)}">`)).join('\n');
   page(profileURL(p),'Publications',p.title,p.summary,`
   <div class="wrap article">
-    <a class="crumb" href="publications/">${icon('back')} All publications</a>
     <article>
       <div class="meta">${venue(p)} <span>·</span> ${type(p)}</div>
       <h1>${esc(p.title)}</h1>

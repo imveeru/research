@@ -94,8 +94,6 @@ dialog h3 {font-size:18px;margin:32px 0 18px}
 .image {overflow:hidden;border-radius:16px;background:#edf2f8;display:block}
 .image img {width:100%;transition:transform .75s var(--ease);object-fit:cover}
 .feature:hover .image img {transform:scale(1.055)}
-.feature:nth-child(2) {transition-delay:.065s}
-.feature:nth-child(3) {transition-delay:.13s}
 .meta,.byline {font-size:14.5px;line-height:1.45;color:var(--muted)}
 .meta {font-weight:450}
 .feature .meta {margin:24px 0 12px}
@@ -119,10 +117,11 @@ footer nav,.to-top,.external,.text-link,.crumb {font-size:14.5px;font-weight:450
 footer nav {margin-top:32px;flex-wrap:wrap;gap:20px 36px}
 footer nav .icon,.external .icon {width:16px;height:16px}
 footer nav a:hover,.drop-links a:hover,.short-link:hover,.people a:hover,.area-tag a:hover,.paper h3 a:hover,.external:hover,.text-link:hover,.authors a:hover,.crumb:hover {color:var(--blue)}
-/* Scroll reveals start only when there is an observer to complete them. */
-.reveal.pending {opacity:0;transform:translateY(32px)}
-.reveal {transition:opacity .68s var(--ease),transform .78s var(--ease)}
-
+/* Images move independently inside the clipped frame as the page scrolls. */
+@media(prefers-reduced-motion:no-preference) {
+  main .image img {translate:0 var(--pan,0%);scale:1.12}
+}
+.hero-stage.offscreen :is(.cloud,.artwork,i) {animation-play-state:paused}
 
 /* Publication archive, individual records and conference index */
 .interior {padding-top:clamp(64px,7.5vw,120px)}
@@ -223,7 +222,6 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
   .feature h3 {font-size:26px;max-width:530px}
   .feature .meta {font-size:14px}
   .feature .image img {aspect-ratio:1.7}
-  .feature:nth-child(n) {transition-delay:0s}
   .split,.mission {grid-template-columns:1fr;gap:28px}
   .topic summary {font-size:22px;padding:20px 0}
   .topic .circle {width:38px;height:38px}
@@ -278,7 +276,6 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
 }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {transition:none!important;scroll-behavior:auto!important}
-  *:not(.hero-stage.manual *, .page-sweep),*::before,*::after {animation:none!important}
-  .reveal.pending {opacity:1;transform:none}
+  *,*::before,*::after {animation:none!important}
   .feature img,.story img {transform:none!important}
 }

@@ -20,9 +20,9 @@
 <link rel="icon" type="image/svg+xml" href="assets/forma.svg">
 <link rel="preload" as="image" href="assets/yaazhi.webp" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/google-sans-flex.woff2">
-<link rel="stylesheet" href="styles.css?v=afdfca18d9">
-<link rel="stylesheet" href="glass.css?v=f84c6a3605">
-<script src="site.js?v=d38509b400" defer></script>
+<link rel="stylesheet" href="styles.css?v=9802452cd0">
+<link rel="stylesheet" href="glass.css?v=eb9ba67e3c">
+<script src="site.js?v=329883ccde" defer></script>
 </head>
 <body class="home">
 <script>
@@ -69,11 +69,13 @@ try {
       <p>We study how AI can help people bring ideas to life and own what they create.</p>
     </div>
     <div class="hero-art">
-      <i class="blue-dot" aria-hidden="true"></i>
       <div class="sculpture">
-        <div class="artwork"><img src="assets/yaazhi.webp" alt="A Yaazhi with a lion’s body and a curled elephant trunk, reimagined in glass." fetchpriority="high" width="1080" height="1080">
-        <div class="loupe" aria-hidden="true"></div></div>
-        <button class="magnify circle" type="button" aria-label="Magnify the Yaazhi" aria-pressed="false" title="Magnify the Yaazhi"><svg aria-hidden="true" class="icon lens" viewBox="0 0 24 24"><path d="M16.5 16.5 21 21M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM7 10.5h7m-3.5-3.5v7"/></svg><svg aria-hidden="true" class="icon close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+        <img class="cloud cloud-far" src="assets/cloud.svg" width="180" height="100" alt="">
+        <img class="cloud cloud-step" src="assets/cloud.svg" width="180" height="100" alt="">
+        <div class="artwork"><img src="assets/yaazhi.webp" alt="A glass Yaazhi bats a small cloud with its front paws." fetchpriority="high" width="1080" height="1080"></div>
+        <img class="cloud cloud-paw" src="assets/cloud.svg" width="180" height="100" alt="">
+        <img class="cloud cloud-near" src="assets/cloud.svg" width="180" height="100" alt="">
+        <i class="blue-dot" aria-hidden="true"></i>
       </div>
     </div>
     <svg class="flight-path" aria-hidden="true" viewBox="0 0 425 185" fill="none">
@@ -81,21 +83,16 @@ try {
       <path pathLength="1" d="M19 80Q15 91 11 100L32 103"/>
     </svg>
     <div class="drawing" aria-hidden="true">
-      <svg class="sketch" viewBox="0 0 200 90" fill="none">
-        <path pathLength="1" d="M3 78C44 49 111 32 112 54C114 81 51 79 71 55C94 28 148 53 197 7"/>
+      <svg class="sketch" viewBox="0 0 400 100" preserveAspectRatio="none" fill="none">
+        <path pathLength="1" vector-effect="non-scaling-stroke" d="M0 65C78 18 147 106 249 76C310 58 319 23 292 29C261 36 263 82 322 55Q372 34 400 0"/>
       </svg>
       <i class="gold-dot"></i>
       <img class="pencil" src="assets/pencil.webp?v=39bc0a9005" alt="" width="1672" height="941" fetchpriority="high">
     </div>
-
-    <div class="motion-controls" role="group" aria-label="Animation controls" hidden>
-      <button type="button" class="replay-motion" aria-label="Replay animation" title="Replay animation"><svg aria-hidden="true" class="icon replay" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.7 7M3 4v6h6"/></svg><svg aria-hidden="true" class="icon play" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8Z"/></svg><span>Replay</span></button>
-      <button type="button" class="pause-motion" aria-label="Pause animation" title="Pause animation"><svg aria-hidden="true" class="icon pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg><svg aria-hidden="true" class="icon play" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8Z"/></svg></button>
-    </div>
   </div>
 </section>
 <section class="wrap featured" id="featured">
-  <div class="section-heading"><h2>Featured research</h2><a href="publications/" class="pill ">All publications <svg aria-hidden="true" class="icon right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+  <div class="section-heading reveal"><h2>Featured research</h2></div>
   <div class="card-grid"><a class="feature reveal" href="publications/poster-memory/">
   <div class="image"><img src="assets/memory.webp?v=9bb1931f15" alt="Three profiles in violet glass fade from deep purple to nearly transparent." width="768" height="512"></div>
   <div class="meta"><img class="mark siggraph" src="assets/marks/siggraph.webp" width="28" height="28" alt="" aria-hidden="true" title="ACM SIGGRAPH"><span>SIGGRAPH Asia Posters 2026</span></div><h3>What do we remember about a poster? <svg aria-hidden="true" class="icon right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></h3>
@@ -123,7 +120,7 @@ try {
 </details></div>
 </section>
 <section class="wrap block latest">
-  <div class="section-heading"><h2>From the blog</h2><a href="blog/" class="pill ">All articles <svg aria-hidden="true" class="icon right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+  <div class="section-heading reveal"><h2>From the blog</h2><a href="blog/" class="pill ">All articles <svg aria-hidden="true" class="icon right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
   <div class="essay-grid"><a href="blog/ai-creates-ai-skips/" class="story reveal"><div class="image"><img src="assets/marketing.webp?v=607afbb472" alt="A glass megaphone sends paper posters into the air." width="768" height="512" loading="lazy"></div>
   <div class="story-text"><div class="meta"><time datetime="2026-11-11">11 November 2026</time></div><h3>AI Creates. AI Skips. Marketing Has a Problem. <svg aria-hidden="true" class="icon right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></h3><p>An AI assistant can skip an entire campaign. What can a designer make that someone will remember to ask for?</p></div>
 </a><a href="blog/memory-and-taste/" class="story reveal"><div class="image"><img src="assets/taste.webp?v=15e334d9ad" alt="A landscape changes colour through overlapping glass lenses." width="768" height="512" loading="lazy"></div>
