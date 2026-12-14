@@ -1,8 +1,35 @@
-# Publication source notes
+# Sources for Veera's Research
 
-Checked 14 December 2026. The [Google Scholar profile](https://scholar.google.com/citations?user=_0sNZaMAAAAJ&hl=en) lists 17 works. The archive has 17 distinct title and URL pairs. Titles follow the Scholar record where an event title and a separate informal reference differed. Each entry has a publication link and an original plain-language synopsis. The research areas are editorial classifications.
+## Blog
 
-## Additional checks
+[blog.json](blog.json) contains four short editions based on [Veeramanohar Avudaiappan’s articles on X](https://x.com/imveeru14/articles). Each edition uses new wording and examples, links to the original article and pairs it with a related paper.
+
+- 2026-11-11 [AI Creates. AI Skips. Marketing Has a Problem.](https://x.com/imveeru14/status/2120480787367866533)
+- 2026-10-17 [The Missing Link Between AI, Memory, and Taste](https://x.com/imveeru14/status/2111304998130958818)
+- 2026-10-09 [The Human Touch in the Age of AI: What's Next?](https://x.com/imveeru14/status/2108395002556723683)
+- 2026-10-04 [The First Draft Is Becoming Free. The Last Mile Is the Product.](https://x.com/imveeru14/status/2106712084528627825)
+
+## Illustrations
+
+The [entry on the Yali](https://imp-art.org/articles/yali/) provides background on the Yaazhi (யாளி), a guardian in Tamil temple sculpture. The site reimagines it in teal and amber glass. OpenAI image generation produced the Yaazhi and the editorial illustrations. The images illustrate ideas from the research and blog.
+
+## Venue marks
+
+The following marks identify events, organisers or hosts. They belong to their respective owners.
+
+| File | Source and use |
+| --- | --- |
+| [siggraph.webp](assets/marks/siggraph.webp) | [ACM SIGGRAPH symbol](https://github.com/adobe-research/obj-and-mat-selection/blob/master/docs/siggraph_logo.png) for SIGGRAPH and SIGGRAPH Asia |
+| [neurips.svg](assets/marks/neurips.svg) | [NeurIPS navigation logo](https://neurips.cc/static/core/img/neurips-navbar-logo.svg) via an [academic site](https://github.com/greatxue/greatxue.github.io/blob/main/assets/logos/neurips-icon.svg) |
+| [gecco.webp](assets/marks/gecco.webp) | [GECCO logo](https://github.com/attentionagent/attentionagent.github.io/blob/master/assets/png/gecco_logo.png) from the AttentionAgent project |
+| [educon.svg](assets/marks/educon.svg) | [IEEE EDUCON 2024 event logo](https://confcats-siteplex.s3.us-east-1.amazonaws.com/educon24/educon24_logo_svg_fa063aa462.svg) |
+| [evostar.webp](assets/marks/evostar.webp) | Star from the [EvoStar 2025 banner](https://github.com/albertotonda/albertotonda.github.io/blob/main/content/post/2025-04-25-evostar/evostar.png) for [EvoMUSART](https://www.evostar.org/2025/evomusart/) |
+| [acm-india.webp](assets/marks/acm-india.webp) | [ACM India Council](https://github.com/yash27007/kareacm_rocs/blob/main/src/assets/ACM_India.png), organiser of [COMPUTE](https://event.india.acm.org/compute-2023/) |
+| [nmit.webp](assets/marks/nmit.webp) | [Nitte shield](https://github.com/rohanguptakr/NH2023_V1/blob/main/src/assets/nitte_nmit_logo.png) for Nitte Meenakshi Institute of Technology, host of [ERCICA 2023](https://www.ercica.com/pdf/ERCICA%202023%20-%20BROCHURE.pdf) |
+
+## Publication records
+
+[publications.json](publications.json) reflects the 17 works on [Google Scholar](https://scholar.google.com/citations?user=_0sNZaMAAAAJ&hl=en) on 14 December 2026. The site uses editorial summaries and research areas. Both the publication and blog archives are maintained manually.
 
 - [DBLP author record](https://dblp.org/pid/363/2074.html) and [ORCID-linked bibliography](https://scholarlist.org/researcher/0009-0003-1227-5394) supplied the majority of the author strings, venues and DOIs.
 - The [2026 SIGGRAPH Asia program](https://sa2026.conference-schedule.org/presenter/?uid=388124) confirms all three posters. It lists [poster recall](https://sa2026.conference-schedule.org/presentation/?id=pos_330&sess=sess170), [decision attribution](https://sa2026.conference-schedule.org/presentation/?id=pos_334&sess=sess170) and [the anti-AI aesthetic](https://sa2026.conference-schedule.org/presentation/?id=pos_332&sess=sess170). Where Scholar and conference credits differ, the attribution poster includes Sharath S R, as listed in the SIGGRAPH Asia programme. The poster recall DOI was supplied by the author. The other two appear in the [Crossref-based index](https://aiuniversejournal.org/research/2026-12-01/).

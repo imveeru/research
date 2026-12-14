@@ -1,19 +1,26 @@
-# Forma Research
+# Veera's Research
 
-A static research site with a searchable publication archive, conference index, individual paper pages and BibTeX export. It runs on GitHub Pages without a framework or third-party runtime.
+[Veera's Research](https://veeramanohar.in/research/) explores how AI can help people bring ideas to life, direct the details and own what they create.
 
-## Update the site
-
-1. Edit [publications.json](publications.json). Keep each existing slug stable so citations and bookmarks work. For a new entry, give it a unique lowercase slug, title, authors, year, venue, URL, DOI when available, area and short summary.
-2. If the venue or research area is new, update the conference list or research themes in [build.mjs](build.mjs). Three illustrated entries appear on the home page in catalogue order.
-3. Run `node build.mjs` with Node 20 or newer. If you remove a paper, remove its previously generated folder manually or redirect the old path.
-4. Run `python3 check_site.py`, then serve the folder with `python3 -m http.server 4173` and open [the local site](http://localhost:4173/).
-5. Commit the source and generated HTML together. GitHub Pages publishes the root of `main`.
-
-The bibliography is a curated snapshot of [Google Scholar](https://scholar.google.com/citations?user=_0sNZaMAAAAJ&hl=en). See [source notes](sources.md) for the programme and publisher checks. Area assignments and summaries are editorial. No automatic profile sync runs.
+Browse 17 publications by area, venue or year, copy BibTeX citations, or explore the conference index. Four short blog editions connect questions about creative work to related papers and the original articles on X.
 
 ## Design
 
-The typography and navigation draw on [Google Research](https://research.google/). The wordmark, paper hummingbird, pencil and editorial illustrations are original site elements. Artwork was created with OpenAI image generation. The images illustrate research themes and are not research results.
+A glass Yaazhi anchors the home page. Visitors can magnify the sculpture and interact with the title. A brief intro plays once per session. Liquid glass controls and scroll animations use the site's teal, amber, coral and violet palette. The site respects reduced motion preferences.
 
-Google Sans Flex is hosted locally under the [SIL Open Font License](assets/OFL.txt). Motion adapts to the visitor's reduced-motion setting.
+[Google Research](https://research.google/) informed the typography and navigation. The site serves Google Sans Flex locally under the [SIL Open Font License](assets/OFL.txt). See the [source notes](sources.md) for publications, articles, illustrations and venue marks.
+
+## Update the site
+
+1. Edit [publications.json](publications.json) or [blog.json](blog.json). Keep existing slugs stable. Each blog entry links to a paper by its slug. The home page shows the first three illustrated papers and the first two blog entries in file order.
+2. Add images to [assets](assets/). Update the themes, conference names and mark mappings in [build.mjs](build.mjs) when you add an area or venue.
+3. From the repository root, build and check the static pages with Node.js 20 or later and Python 3.
+
+   ```sh
+   node build.mjs
+   python3 check_site.py
+   python3 -m http.server 4173
+   ```
+
+4. Check the [local preview](http://localhost:4173/). If you removed a record, remove or redirect its old page.
+5. Commit the source files and generated HTML together. GitHub Pages serves the root of `main`. The site needs no package installation or backend.

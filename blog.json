@@ -1,0 +1,62 @@
+[
+  {
+    "slug": "ai-creates-ai-skips",
+    "title": "AI Creates. AI Skips. Marketing Has a Problem.",
+    "date": "2026-11-11",
+    "url": "https://x.com/imveeru14/status/2120480787367866533",
+    "image": "marketing",
+    "alt": "A glass megaphone sends paper posters into the air.",
+    "summary": "An AI assistant can skip an entire campaign. What can a designer make that someone will remember to ask for?",
+    "paper": "poster-memory",
+    "sections": [
+      ["", "A team can spend the morning making a hundred versions of a campaign. A customer can spend ten seconds asking an assistant to narrow the choices down to three.", "One system helps a brand tell a story. Another cuts that story down to a price, a few features, and a recommendation. Where does that leave the person who made the campaign?"],
+      ["The story starts before the search", "Think of a festival campaign about coming home. Someone turns into a familiar street. You hear the sounds of a busy kitchen. The whole family tries to fit into one photograph, and someone blinks.", "Those details might disappear from a product comparison. They can still change what the person asks for. There is a real difference between asking for running shoes and asking for the shoes from that campaign."],
+      ["A different brief for creative tools", "Getting a brand into a generated answer is one problem. Giving someone a reason to ask for it by name is another.", "A useful design tool could help a team carry the same small detail from a poster into a film and onto a product page. Then the team could test what people recall a week later. Did they remember the product, the family, or just the colour of the shoe?", "That question tells a designer more about the next edit than a count of how many variations the system made."]
+    ]
+  },
+  {
+    "slug": "memory-and-taste",
+    "title": "The Missing Link Between AI, Memory, and Taste",
+    "date": "2026-10-17",
+    "url": "https://x.com/imveeru14/status/2111304998130958818",
+    "image": "taste",
+    "alt": "A landscape changes colour through overlapping glass lenses.",
+    "summary": "A model remembers that you like minimal layouts. Can it tell whether you wanted clarity, familiarity, or quiet?",
+    "paper": "designeval",
+    "sections": [
+      ["", "Two people ask for a minimal, elegant design. They get the same polished result. One loves it. The other finds it empty.", "Both might know exactly what they want when they see it. Explaining it beforehand is a different skill. That gap still matters even when software can make almost anything we describe."],
+      ["What a preference leaves out", "An assistant might remember that someone chose a sparse layout three times. Perhaps they liked the calm feeling. Perhaps the pages were crowded and the simpler option was easier to read. Those explanations lead to different decisions on a fourth project.", "A photograph makes the problem clearer. Someone shares a picture as a reference for a website. Is the important part the warm light, the composition, or a memory of the place? Copying the colours could miss the point entirely."],
+      ["Give people a way to explain", "Before asking for a better prompt, a tool could show two small changes. Keep the light and change the composition in one. Keep the composition and change the light in the other. A choice between them gives the person a way to articulate something they could only feel a moment ago.", "Past choices are useful clues. People also change their minds. A good test of personalisation is how little effort it takes to explain what matters this time."]
+    ]
+  },
+  {
+    "slug": "the-human-touch",
+    "title": "The Human Touch in the Age of AI: What's Next?",
+    "date": "2026-10-09",
+    "url": "https://x.com/imveeru14/status/2108395002556723683",
+    "image": "craft",
+    "alt": "Teal and gold thread form a wave in a piece of embroidery.",
+    "summary": "When a model can imitate handwork, the choices a creator makes may tell us more than the finish.",
+    "paper": "anti-ai-aesthetic",
+    "sections": [
+      ["", "Watching a familiar logo emerge stitch by stitch changes the experience. You already know what the finished mark will look like. The thread, the hands, and the time it takes give you a reason to keep watching.", "It is an interesting reversal for design software. People once spent hours smoothing rough edges. Now a team might add uneven lettering or a wobble to a line because the result feels more personal."],
+      ["A texture can be copied", "A model can draw a convincing crayon mark. It may also be able to produce a convincing scene of someone drawing that mark. Neither tells us who decided the mark belonged there.", "Even an accurate label saying that AI was involved can hide the difference between accepting one suggestion and spending weeks directing a piece of work."],
+      ["Credit the decisions", "Imagine letting an illustrator show three moments from a project. The first concept they rejected. The detail they redrew. The change they insisted on because it made the story feel right.", "Those choices give a viewer a way to understand the illustrator’s contribution. The creator should decide which moments to share. Nobody needs a recording of every move to explain why one of them mattered."]
+    ]
+  },
+  {
+    "slug": "the-last-mile",
+    "title": "The First Draft Is Becoming Free. The Last Mile Is the Product.",
+    "date": "2026-10-04",
+    "url": "https://x.com/imveeru14/status/2106712084528627825",
+    "image": "draft",
+    "alt": "A folded paper plane rises from crumpled drafts.",
+    "summary": "A first draft can look ready in seconds. The real test comes when a creator asks for one small change.",
+    "paper": "structurededit",
+    "sections": [
+      ["", "The design looks right. Then the date changes.", "You ask the tool to update one line. It moves the title, replaces a typeface, and changes the spacing you just approved. Now you have four edits to check instead of one."],
+      ["Count the work that comes back", "The completion gap is the distance between a plausible draft and something a person is willing to use. A lot of that distance consists of small corrections.", "In code, someone checks for regressions. In research, someone verifies citations. In a design, someone restores the parts that should have stayed put. A system that produces a slightly weaker first draft can still save more time if those corrections are easy."],
+      ["Test the second request", "Give two tools the same brief. Ask for the same series of revisions. Track how long it takes to approve the work, how many instructions have to be repeated, and how often an unrelated change needs to be undone.", "A creator needs room to change their mind. That requires precise edits, a reliable way back, and a result they can inspect. Getting the first draft right is valuable. Getting the next change right is what lets someone finish."]
+    ]
+  }
+]

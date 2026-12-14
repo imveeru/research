@@ -16,7 +16,7 @@
     "summary": "What stays in memory after a poster disappears? This study compares recall across posters created by designers, by designers with AI, and by AI alone.",
     "art": "memory",
     "headline": "What do we remember about a poster?",
-    "alt": "Overlapping blue profiles of a face fade into a halftone pattern."
+    "alt": "Three profiles in violet glass fade from deep purple to nearly transparent."
   },
   {
     "slug": "design-decision-attribution",
@@ -34,7 +34,7 @@
     "summary": "The study identifies design choices in AI-generated graphics and compares how different models interpret them. It checks those interpretations against design principles and human judgment.",
     "art": "decisions",
     "headline": "Who makes the design decisions in AI-generated graphics?",
-    "alt": "Pleated paper winds through a composition of black, red and yellow shapes."
+    "alt": "Folded orange paper fans across an amber sphere and a clear glass disc."
   },
   {
     "slug": "anti-ai-aesthetic",
@@ -68,7 +68,7 @@
     "summary": "How much control does a designer retain when working with AI? This study looks for observable signs of creative decisions in graphic design.",
     "art": "agency",
     "headline": "Measuring creative control when designing with AI",
-    "alt": "A hand made of green points reaches for a crystalline star."
+    "alt": "A fingertip balances a teal glass flower."
   },
   {
     "slug": "language-models-and-evolution",
@@ -129,7 +129,7 @@
     "summary": "TextFX recovers the settings behind lettering effects in an image. Designers can then edit the text while keeping its visual style.",
     "art": "type",
     "headline": "Turning text effects back into editable type",
-    "alt": "A reflective ribbon curves into an iridescent letterform."
+    "alt": "Amber glass curls into a calligraphic flourish."
   },
   {
     "slug": "haptix",

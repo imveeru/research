@@ -12,6 +12,9 @@ from urllib.parse import parse_qs, unquote, urljoin, urlsplit
 ROOT = (Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent).resolve()
 BASE = "https://imveeru.github.io/research/"
 ARCHIVE = "publications/index.html"
+BLOG = "blog/index.html"
+CONFERENCES = "conferences/index.html"
+BRAND = "Veera's Research"
 ERRORS = []
 
 
@@ -31,22 +34,28 @@ class Page(HTMLParser):
         self.ids, self.used_ids, self.links, self.bases = set(), set(), [], []
         self.meta, self.text = defaultdict(list), defaultdict(str)
         self.tags, self.active, self.targets = Counter(), set(), set()
-        self.rows = []
+        self.rows, self.marks = [], []
         self.feed((ROOT / path).read_text(encoding="utf-8"))
         self.close()
         self.base = urljoin(urljoin(BASE, path), self.bases[0]) if self.bases else ""
         check(len(self.bases) == 1 and self.base == BASE, f"{path}: invalid base {self.bases}")
         check(not self.used_ids - self.ids, f"{path}: unknown control IDs {self.used_ids-self.ids}")
-        for tag in ("main", "h1", "title"):
+        for tag in ("main", "h1", "title", "header", "footer"):
             check(self.tags[tag] == 1 and tidy(self.text[tag]), f"{path}: expected one nonempty {tag}")
+        for tag in ("title", "header", "footer"):
+            check(BRAND in self.text[tag], f"{path}: wrong name in {tag}")
+        check(self.meta["og:site_name"] == [BRAND], f"{path}: wrong site name")
+        check("github" not in self.text["footer"].lower(), f"{path}: GitHub in footer")
         for name in ("viewport", "description", "og:title", "og:description"):
             check(len(self.meta[name]) == 1 and tidy(self.meta[name][0]), f"{path}: missing or duplicate {name}")
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         self.tags[tag] += 1
-        if tag in ("title", "main", "h1", "script", "style", "pre"):
+        if tag in ("title", "main", "h1", "script", "style", "pre", "header", "footer"):
             self.active.add(tag)
+        if tag == "a" and "footer" in self.active:
+            check("github.com" not in a.get("href", "").lower(), f"{self.path}: GitHub footer link")
         if tag == "article" and "data-slug" in a:
             self.rows.append(tuple(a.get("data-" + key) for key in ("slug", "year", "venue", "area")))
         if tag == "base":
@@ -61,6 +70,8 @@ class Page(HTMLParser):
             self.used_ids.update(a.get(attr, "").split())
         if tag == "img":
             check("alt" in a and a.get("src"), f"{self.path}: missing alt or src on img")
+            if "mark" in a.get("class", "").split() and a.get("src", "").startswith("assets/marks/"):
+                self.marks.append(a["src"])
         for attr in ("href", "src", "action", "poster"):
             if attr in a:
                 self.links.append(a[attr])
@@ -107,6 +118,7 @@ def check_ref(owner, base, link):
 
 
 papers = json.loads((ROOT / "publications.json").read_text(encoding="utf-8"))
+essays = json.loads((ROOT / "blog.json").read_text(encoding="utf-8"))
 files = {p.relative_to(ROOT).as_posix(): p for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.parts}
 pages = {path: Page(path) for path in files if path.endswith(".html")}
 check(len(papers) > 0, "Publication archive should not be empty")
@@ -114,7 +126,7 @@ for key in ("slug", "title", "url", "doi"):
     dupes = [v for v, count in Counter(p[key].casefold() for p in papers if p.get(key)).items() if count > 1]
     check(not dupes, f"Duplicate {key}: {dupes}")
 
-for path in ("index.html", ARCHIVE, "conferences/index.html", "about/index.html"):
+for path in ("index.html", ARCHIVE, CONFERENCES, BLOG, "about/index.html"):
     check(path in pages, f"Missing {path}")
 check(len({tidy(p.text["title"]) for p in pages.values()}) == len(pages), "Duplicate HTML page titles")
 if ARCHIVE in pages:
@@ -133,7 +145,28 @@ for path, file in files.items():
         valid = header.startswith(b"wOF2") if path.endswith(".woff2") else header[:4] == b"RIFF" and header[8:] == b"WEBP"
         check(valid, f"{path}: bad asset signature")
 
+posts = {f"blog/{e['slug']}/index.html" for e in essays}
+check(essays and len(posts) == len(essays), "Empty blog or duplicate slugs")
+check(posts == {k for k in pages if k.startswith("blog/") and k != BLOG}, "Blog pages differ from blog.json")
+check(len({e["url"] for e in essays}) == len(essays), "Duplicate essay source")
+for i, e in enumerate(essays):
+    path = f"blog/{e['slug']}/index.html"
+    if path not in pages:
+        continue
+    page = pages[path]
+    for index in ([BLOG, "index.html"] if i < 2 else [BLOG]):
+        check(index in pages and path in pages[index].targets, f"{index}: missing link to {path}")
+    check(tidy(page.text["h1"]) == e["title"], f"{path}: essay title mismatch")
+    check(e["url"] in page.links and re.fullmatch(r"https://x\.com/imveeru14/status/\d+", e["url"]),
+          f"{path}: missing or invalid original article link")
+    check(f"publications/{e['paper']}/index.html" in page.targets, f"{path}: missing related publication")
+    check(f"assets/{e['image']}.webp" in page.targets and e.get("alt"), f"{path}: missing cover or alt")
+    check(e["sections"] and all(tidy(t) in tidy(page.text["main"]) for s in e["sections"] for t in s),
+          f"{path}: essay text mismatch")
+
 expected = set()
+venue_marks = {}
+archive_marks = []
 for p in papers:
     slug = p["slug"]
     check(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug), f"Unsafe slug {slug!r}")
@@ -153,6 +186,14 @@ for p in papers:
         check(path in pages[ARCHIVE].targets, f"{slug}: no archive link")
         check(tidy(p["title"]) in tidy(pages[ARCHIVE].text["main"]), f"{slug}: title missing from archive")
     page = pages[path]
+    if p["venue"] not in ("arXiv preprint", "IEEE Potentials"):
+        check(CONFERENCES in pages and path in pages[CONFERENCES].targets, f"{slug}: missing conference link")
+        check(len(page.marks) == 1, f"{slug}: expected one conference mark")
+        if page.marks:
+            group = (p.get("conferenceYear", p["year"]), p["venue"])
+            mark = venue_marks.setdefault(group, page.marks[0])
+            check(mark == page.marks[0], f"{slug}: inconsistent conference mark")
+            archive_marks.append(mark)
     check(tidy(p["title"]) == tidy(page.text["h1"]), f"{slug}: H1 differs from source title")
     check(p["title"] in page.text["title"], f"{slug}: HTML title mismatch")
     check(p["url"] in page.links, f"{slug}: missing original publication link")
@@ -168,9 +209,13 @@ for p in papers:
         check(value in bibtex, f"{slug}: BibTeX missing {value!r}")
 
 actual = {path for path in pages if path.startswith("publications/") and path != ARCHIVE}
+if CONFERENCES in pages:
+    check(Counter(pages[CONFERENCES].marks) == Counter(venue_marks.values()), "Conference marks differ from publication pages")
+if ARCHIVE in pages:
+    check(pages[ARCHIVE].marks == archive_marks, "Archive marks differ from publication pages")
 check(not expected - actual, f"Missing detail pages: {sorted(expected-actual)}")
 check(not actual - expected, f"Stale detail pages: {sorted(actual-expected)}")
 if ERRORS:
     print("\n".join(dict.fromkeys(ERRORS)), file=sys.stderr)
     sys.exit(1)
-print(f"PASS: {len(pages)} HTML pages, {len(papers)} papers, {sum(len(p.links) for p in pages.values())} URL references. External URLs checked for syntax only.")
+print(f"PASS: {len(pages)} HTML pages, {len(papers)} papers, {len(essays)} essays, {len(venue_marks)} conference groups, {sum(len(p.links) for p in pages.values())} URL references. External URLs checked for syntax only.")

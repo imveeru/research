@@ -4,12 +4,14 @@ import { fileURLToPath } from 'node:url';
 
 process.chdir(dirname(fileURLToPath(import.meta.url)));
 const papers = JSON.parse(readFileSync('publications.json','utf8'));
+const brand = "Veera's Research";
+const essays = JSON.parse(readFileSync('blog.json','utf8'));
 const scholar = 'https://scholar.google.com/citations?user=_0sNZaMAAAAJ&amp;hl=en';
 const themes = [
-  ['Creative AI', 'How do generative models interpret a design brief? We compare the choices they make about shape, layout, and style with what people ask for.', '#356ff4'],
-  ['Visual Computing', 'We build methods that separate a flat image into editable parts, from the lettering on a poster to the effects applied to each word.', '#e64934'],
-  ['Human-Computer Interaction', 'We study what people remember about a design, how they experience feedback, and which decisions they keep when they use AI.', '#169866'],
-  ['Applied AI', 'We test how well chatbots answer technical questions and use network analysis to study how ideas spread online.', '#e9a400']
+  ['Creative AI', 'We compare a design brief with the result an AI model produces. Which choices about layout and style came from the person, and which did the model supply?', '#138678'],
+  ['Visual Computing', 'We recover the layers, lettering, and effects in a flat image so that people can change one detail and keep the rest of their design intact.', '#d56b48'],
+  ['Human-Computer Interaction', 'We ask people what they remember after seeing a poster and which decisions felt like their own when they made one with AI.', '#8661b8'],
+  ['Applied AI', 'We test how well chatbots answer technical questions and use network analysis to study how ideas spread online.', '#d39331']
 ];
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const unique = values => [...new Set(values)];
@@ -18,7 +20,23 @@ const titleArea = area => area === 'Human-Computer Interaction' ? 'Human-compute
 const byArea = area => papers.filter(p => p.area === area);
 const query = (key, value) => `publications/?${key}=${encodeURIComponent(value)}`;
 const profileURL = p => `publications/${p.slug}/`;
-const venue = p => `${esc(p.venue)} ${p.year}`;
+const marks = {
+  'SIGGRAPH Asia Posters':['siggraph.webp','ACM SIGGRAPH'],
+  'SIGGRAPH Posters':['siggraph.webp','ACM SIGGRAPH'],
+  'NeurIPS Creative AI':['neurips.svg','NeurIPS'],
+  'GECCO Companion':['gecco.webp','GECCO'],
+  'IEEE EDUCON':['educon.svg','IEEE EDUCON'],
+  'EvoMUSART':['evostar.webp','EvoStar'],
+  'ACM COMPUTE':['acm-india.webp','ACM India'],
+  'Advances in Communication and Applications':['nmit.webp','Nitte Meenakshi Institute of Technology']
+};
+function mark(venueName) {
+  const mark = marks[venueName];
+  if(!mark) return '';
+  const [file,label] = mark;
+  return `<img class="mark ${file.split('.')[0]}" src="assets/marks/${file}" width="28" height="28" alt="" title="${esc(label)}">`;
+}
+const venue = p => `${mark(p.venue)}<span>${esc(p.venue)} ${p.year}</span>`;
 const type = p => p.venue === 'arXiv preprint' ? 'Preprint' : p.venue === 'IEEE Potentials' ? 'Journal article' : p.venue.includes('Posters') || p.venue === 'NeurIPS Creative AI' ? 'Poster' : 'Conference paper';
 if (unique(papers.map(p=>p.slug)).length!==papers.length) throw Error('Duplicate slug');
 for (const p of papers) {
@@ -26,6 +44,7 @@ for (const p of papers) {
 }
 
 const glyphs = {
+  down:'M12 4v16m-7-7 7 7 7-7', lens:'M16.5 16.5 21 21M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM7 10.5h7m-3.5-3.5v7',
   right:'M4 12h16m-7-7 7 7-7 7', up:'M12 20V4m-7 7 7-7 7 7', out:'M5.5 18.5l13-13M7 5.5h11.5V17',
   chevron:'m6.5 9 5.5 5.5L17.5 9', close:'M5 5l14 14M19 5 5 19', menu:'M3 6h18M3 12h18M3 18h18',
   search:'M16.5 16.5 21 21M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z',
@@ -33,10 +52,10 @@ const glyphs = {
   check:'m4 13 5 5L20 6', back:'M20 12H4m7 7-7-7 7-7'
 };
 const icon = name => `<svg aria-hidden="true" class="icon ${name}" viewBox="0 0 24 24"><path d="${glyphs[name]}"/></svg>`;
-const logo = `<a class="wordmark" href="./" aria-label="Forma Research home"><img src="assets/forma.svg" width="32" height="32" alt="">Forma Research</a>`;
+const logo = `<a class="wordmark" href="./" aria-label="${brand} home"><img src="assets/veera.svg" width="32" height="32" alt="">${brand}</a>`;
 const pill = (href, text, dark=false, symbol='right') => `<a href="${href}" class="pill ${dark?'dark':''}">${text} ${icon(symbol)}</a>`;
 const areaLink = ([area,,color]) => `<a href="${query('area',area)}"><i style="--dot:${color}"></i>${titleArea(area)} ${icon('right')}</a>`;
-const navItems = [['Publications','publications/'],['Conferences','conferences/'],['About','about/']];
+const navItems = [['Publications','publications/'],['Conferences','conferences/'],['Blog','blog/'],['About','about/']];
 const navLinks = current => navItems.map(([title,href])=>`<a href="${href}" ${current===title?'aria-current="page"':''}>${title}</a>`).join('');
 function header(current) {
   return `<a class="skip" href="#main">Skip to content</a>
@@ -58,12 +77,12 @@ function header(current) {
     </nav>
   </header>
   <div class="backdrop" hidden></div>
-  <dialog id="site-search" aria-label="Search research">
+  <dialog id="site-search" aria-label="Search research and blog">
     <form class="wrap" action="publications/">
-      <div class="search-row">${icon('search')}<input name="q" type="search" placeholder="Search research" autocomplete="off" aria-label="Search research" autofocus>
+      <div class="search-row">${icon('search')}<input name="q" type="search" placeholder="Search research and blog" autocomplete="off" aria-label="Search research and blog" autofocus>
       <button class="circle" aria-label="Close search" type="button" data-dismiss>${icon('close')}</button></div>
       <div id="suggestions"><h3>Research areas</h3><div class="drop-links">${themes.map(areaLink).join('')}</div></div>
-      <div id="matches" hidden><h3 aria-live="polite"></h3><div></div><button class="pill" type="submit">See all results ${icon('right')}</button></div>
+      <div id="matches" hidden><h3 aria-live="polite"></h3><div></div><button class="pill" type="submit">View matching publications ${icon('right')}</button></div>
     </form>
   </dialog>`;
 }
@@ -71,7 +90,7 @@ function footer() {
   return `<footer>
     <div class="wrap">
       <div class="footer-top">${logo}<a class="to-top" href="#top">Back to top <span class="circle">${icon('up')}</span></a></div>
-      <nav aria-label="Footer"><a href="./#areas">Research areas</a>${navLinks()}<a href="${scholar}">Google Scholar ${icon('out')}</a><a href="https://github.com/imveeru/research">GitHub ${icon('out')}</a></nav>
+      <nav aria-label="Footer"><a href="./#areas">Research areas</a>${navLinks()}<a href="${scholar}">Google Scholar ${icon('out')}</a></nav>
     </div>
   </footer>`;
 }
@@ -79,24 +98,49 @@ function page(path, current, title, description, content, meta='') {
   const base = '../'.repeat(path.split('/').filter(Boolean).length) || './';
   // The base tag makes all static assets portable under a GitHub project path.
   const self = path || './';
+  const url = new URL(path, 'https://veeramanohar.in/research/').href;
+  const blogPost = essays.find(entry=>path==='blog/'+entry.slug+'/');
+  const paper = papers.find(entry=>path===profileURL(entry));
+  const preview = blogPost?.image || paper?.art || 'yaazhi';
+  const previewAlt = blogPost?.alt || (paper?.art && paper.alt) || 'A teal and amber glass Yaazhi, the emblem of '+brand+'.';
+
   const html = `<!doctype html>
 <html lang="en" id="top">
 <head>
 <meta charset="utf-8">
 <base href="${base}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)}${title==='Forma Research'?'':' | Forma Research'}</title>
+<title>${esc(title)}${title.endsWith(brand)?'':' | '+brand}</title>
 <meta name="description" content="${esc(description)}">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#fbfaf6">
 <meta property="og:title" content="${esc(title)}">
+<link rel="canonical" href="${url}">
+<meta property="og:url" content="${url}">
+<meta property="og:site_name" content="${esc(brand)}">
+<meta property="og:type" content="${blogPost || paper ? 'article' : 'website'}">
+<meta property="og:image" content="https://veeramanohar.in/research/assets/${preview}.webp">
+<meta property="og:image:alt" content="${esc(previewAlt)}">
+<meta name="twitter:card" content="${preview==='yaazhi'?'summary':'summary_large_image'}">
 <meta property="og:description" content="${esc(description)}">
 ${meta}
-<link rel="icon" type="image/svg+xml" href="assets/forma.svg">
+<link rel="icon" type="image/svg+xml" href="assets/veera.svg">
+${!path?'<link rel="preload" as="image" href="assets/yaazhi.webp" fetchpriority="high">':''}
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/google-sans-flex.woff2">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="glass.css">
 <script src="site.js" defer></script>
 </head>
-<body>
+<body class="${path?'inside':'home'}">
+${path?'':`<script>
+try {
+  if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('veera:intro')) {
+    sessionStorage.setItem('veera:intro','seen');
+    document.documentElement.classList.add('loading');
+    setTimeout(()=>document.documentElement.classList.remove('loading'),1900);
+  }
+} catch {}
+</script>
+<div class="preloader" aria-hidden="true"><div class="loading-gem"><img src="assets/veera.svg" alt="" width="52" height="52"></div></div>`}
 ${header(current).replace('href="#main"',`href="${self}#main"`)}
 <main id="main">${content}</main>
 ${footer().replace('href="#top"',`href="${self}#top"`)}
@@ -105,29 +149,30 @@ ${footer().replace('href="#top"',`href="${self}#top"`)}
   if(path) mkdirSync(path,{recursive:true});
   writeFileSync(path+'index.html',html+'\n');
 }
+const glyphsFor = (str,offset=0) => [...str].map((letter,i)=>letter===' '?' ':`<span class="letter" style="--n:${i+offset}">${letter}</span>`).join('');
 const hero = `<section class="hero" aria-label="Our mission">
   <div class="hero-stage wrap">
-    <h1><span class="line-one">Creative</span> <span class="line-two">intelligence.</span></h1>
-    <p>We study how people and AI work together to create, edit, and understand visual designs.</p>
-    <div class="flight" aria-hidden="true">
-      <div class="bird">
-        <img src="assets/hummingbird.webp" fetchpriority="high" alt="" width="960" height="720">
-      </div>
-      <i class="blue-dot"></i>
+    <div class="hero-copy">
+      <h1 aria-label="Imagine it. Make it yours."><span class="title-row" aria-hidden="true">${glyphsFor('Imagine it.')}</span> <span class="title-row" aria-hidden="true">${glyphsFor('Make it ',11)}<span class="yours">${glyphsFor('yours.',19)}</span></span></h1>
+      <p>We study how AI can help people bring their ideas to life, shape every detail and own what they create.</p>
+      <a class="pill dark explore" href="./#featured">Explore research ${icon('down')}</a>
     </div>
-    <svg class="flight-path" aria-hidden="true" viewBox="0 0 425 185" fill="none">
-      <path pathLength="1" d="M430 155C325 158 225 93 244 38C257 1 301 21 287 59C267 112 124 28 13 98"/>
-      <path pathLength="1" d="M19 80Q15 91 11 100L32 103"/>
-    </svg>
-    <div class="drawing" aria-hidden="true">
-      <svg class="sketch" viewBox="0 0 200 90" fill="none">
-        <path pathLength="1" d="M3 80C20 57 85 35 100 55C115 78 45 83 66 55C79 40 109 38 127 39Q169 41 197 7"/>
-      </svg>
-      <i class="gold-dot"></i>
-      <img class="pencil" src="assets/pencil.webp" alt="" width="1672" height="941" fetchpriority="high">
+    <div class="hero-art">
+      <div class="aura" aria-hidden="true"></div>
+      <div class="drops" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="sculpture">
+        <div class="artwork"><img src="assets/yaazhi.webp" alt="A Yaazhi with a lion’s body and a curled elephant trunk, reimagined in teal and amber glass." fetchpriority="high" width="1080" height="1080">
+        <div class="loupe" aria-hidden="true"></div></div>
+        <button class="magnify circle" type="button" aria-label="Magnify the Yaazhi" aria-pressed="false" title="Magnify the Yaazhi">${icon('lens')}${icon('close')}</button>
+      </div>
     </div>
   </div>
 </section>`;
+const dateOf = item => `<time datetime="${item.date}">${new Intl.DateTimeFormat('en-AU',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(item.date))}</time>`;
+const cover = item => `<div class="image"><img src="assets/${item.image}.webp" alt="${esc(item.alt)}" width="768" height="512" loading="lazy"></div>`;
+const story = item => `<a href="blog/${item.slug}/" class="story reveal">${cover(item)}
+  <div class="story-text"><div class="meta">${dateOf(item)}</div><h3>${esc(item.title)} ${icon('right')}</h3><p>${esc(item.summary)}</p></div>
+</a>`;
 const feature = p => `<a class="feature reveal" href="${profileURL(p)}">
   <div class="image"><img src="assets/${p.art}.webp" alt="${p.alt}" width="768" height="512"></div>
   <div class="meta">${venue(p)}</div><h3>${esc(p.headline)} ${icon('right')}</h3>
@@ -136,7 +181,7 @@ const areaRows = themes.map(([area,desc,color])=>`<details class="topic reveal" 
   <summary><i style="--dot:${color}"></i>${titleArea(area)} <span class="circle">${icon('plus')}</span></summary>
   <div class="topic-body"><p>${desc}</p>${pill(query('area',area),'View publications')}</div>
 </details>`).join('');
-page('','','Forma Research','Research on creative AI, visual computing, and how people make decisions with AI.',`
+page('','',brand,'Research on AI tools that help people bring their ideas to life and keep control of what they create.', `
 ${hero}
 <section class="wrap featured" id="featured">
   <div class="section-heading"><h2>Featured research</h2>${pill('publications/','All publications')}</div>
@@ -145,14 +190,18 @@ ${hero}
 <section class="wrap split block" id="areas">
   <h2 class="reveal">Research areas</h2><div>${areaRows}</div>
 </section>
+<section class="wrap block latest">
+  <div class="section-heading"><h2>From the blog</h2>${pill('blog/','All articles')}</div>
+  <div class="essay-grid">${essays.slice(0,2).map(story).join('')}</div>
+</section>
 <section class="wrap spotlight block reveal">
-  <a class="image" href="publications/textfx/" aria-label="Read about TextFX"><img src="assets/type.webp" alt="A chrome letterform with iridescent reflections." width="768" height="512" loading="lazy"></a>
-  <div><p class="meta">SIGGRAPH Asia Posters 2025</p><h2>How can we edit text inside an image?</h2><p>TextFX recovers the settings behind the original lettering so a designer can change the words and keep the style.</p>${pill('publications/textfx/','Explore TextFX',true)}</div>
+  <a class="image" href="publications/textfx/" aria-label="Read about TextFX"><img src="assets/type.webp" alt="A curve of amber glass shaped like a letter." width="768" height="512" loading="lazy"></a>
+  <div><p class="meta">${venue(papers.find(p=>p.slug==='textfx'))}</p><h2>How can we edit text inside an image?</h2><p>A designer needs to change the date on a poster. The lettering is part of the image. TextFX recovers its effects so the designer can edit the words and keep the style.</p>${pill('publications/textfx/','Explore TextFX',true)}</div>
 </section>`);
 
 
 const authors = p => p.authors.map(name => esc(name)).join(', ');
-const row = p => `<article class="paper" data-area="${p.area}" data-year="${p.year}" data-venue="${esc(p.venue)}" data-slug="${p.slug}">
+const row = p => `<article class="paper" data-area="${p.area}" data-year="${p.year}" data-venue="${esc(p.venue)}" data-slug="${p.slug}" data-doi="${esc(p.doi || '')}">
   <div class="meta">${venue(p)}</div>
   <h3><a href="${profileURL(p)}">${esc(p.title)} ${icon('right')}</a></h3>
   <div class="byline">${authors(p)}</div>
@@ -186,25 +235,54 @@ page('conferences/','Conferences','Conferences','Explore conference papers and p
   ${years.map(y=>{
     const inYear = papers.filter(p=>(p.conferenceYear ?? p.year)===y && conferenceNames[p.venue]);
     return `<section class="split year-group" id="year-${y}"><h2>${y}</h2><div>
-      ${unique(inYear.map(p=>p.venue)).map(v=>`<div class="venue-group reveal"><h3>${conferenceNames[v]}</h3>${inYear.filter(p=>p.venue===v).map(shortLink).join('')}</div>`).join('')}
+      ${unique(inYear.map(p=>p.venue)).map(v=>`<div class="venue-group reveal"><h3>${mark(v)}${conferenceNames[v]}</h3>${inYear.filter(p=>p.venue===v).map(shortLink).join('')}</div>`).join('')}
     </div></section>`;
   }).join('')}
 </div>`);
 
+page('blog/','Blog','Blog','Essays by Veeramanohar Avudaiappan on AI, taste, creative decisions, and the work of finishing a design.',`
+<div class="wrap interior blog">
+  <h1>Blog</h1>
+  <p class="intro">Essays on taste, authorship, and what it takes to finish an idea.</p>
+  <div class="essay-grid">${essays.map(story).join('')}</div>
+  ${pill('https://x.com/imveeru14/articles','Read the originals on X',false,'out')}
+</div>`);
+for(const item of essays) {
+  const related = papers.find(p=>p.slug===item.paper);
+  if(!related || !/^[a-z0-9-]+$/.test(item.slug)) throw Error('Check essay '+item.title);
+  page('blog/'+item.slug+'/','Blog',item.title,item.summary,`
+  <article class="wrap article blog-post">
+    <a href="blog/" class="crumb">${icon('back')} All articles</a>
+    <div class="blog-lead">
+      <div><div class="meta">${dateOf(item)} <span>·</span> Adapted from X</div>
+        <h1>${esc(item.title)}</h1><p>By Veeramanohar Avudaiappan</p>
+      </div>
+      ${cover(item)}
+    </div>
+    <div class="prose">
+      ${item.sections.map(([heading,...paras])=>`${heading?`<h2>${esc(heading)}</h2>`:''}${paras.map(text=>`<p>${esc(text)}</p>`).join('')}`).join('')}
+      ${pill(item.url,'Read the full article on X',false,'out')}
+    </div>
+    <section class="split related"><h2>Related research</h2><div>${shortLink(related)}</div></section>
+  </article>`);
+}
 const leadName = 'Veeramanohar Avudaiappan';
 const collaborators = unique(papers.flatMap(p=>p.authors)).filter(n=>![leadName,'A. Veeramanohar'].includes(n)).sort();
-page('about/','About','About Forma Research','An independent collection of research on human creativity and artificial intelligence.',`
+page('about/','About',`About ${brand}`,'How can we make creative tools that give people more control over what they make?',`
 <div class="wrap interior about">
-  <h1>About Forma Research</h1>
+  <h1>About ${brand}</h1>
   <div class="split mission">
-    <div class="image"><img src="assets/agency.webp" alt="A hand reaches for a floating crystal." width="768" height="512"></div>
-    <div><h2>How can AI give people more control over what they create?</h2>
-    <p>A poster can look finished and still be hard to edit. The type might be part of a flat image. Moving one element might break the layout. And the choices made by a model can be hard to explain.</p>
-    <p>We study these problems by building editing tools, testing how models make design decisions, and asking people what they notice and remember.</p>
+    <div class="image"><img src="assets/agency.webp" alt="A glass lotus meets a fingertip." width="768" height="512"></div>
+    <div><h2>The person with the idea should get to shape the result.</h2>
+    <p>People often know what feels right before they can explain why. An image, a sketch, or a small change can say more about an idea than a long prompt.</p>
+    <p>We study how AI can make it easier to express an idea, compare possibilities, and change one detail without losing the rest. The goal is for people to own the finished work and recognise their decisions in it.</p>
     ${pill('./#areas','Explore research areas',true)}</div>
   </div>
+  <section class="split block about-art"><img width="1080" height="1080" loading="lazy" src="assets/yaazhi.webp" alt="The glass Yaazhi shown on the home page."><div><h2>Why a Yaazhi?</h2>
+    <p>The Yaazhi (யாளி) is a guardian in Tamil temple sculpture. In this interpretation, a lion’s body meets an elephant’s curling trunk. The form is familiar, but the light passes through it like glass.</p>
+    <p>It started with a creative choice. Keep the silhouette of a sculpted guardian and imagine it in another material. That is the kind of control we want people to have when they create with AI.</p></div></section>
   <section class="split credits block"><h2>People behind the work</h2><div>
-    <p>Forma Research brings together publications by Veeramanohar Avudaiappan and collaborators. Each paper credits its authors and links to the original work.</p>
+    <p>${brand} brings together the work of Veeramanohar Avudaiappan and collaborators across creative AI, human-computer interaction, and visual computing.</p>
     ${pill(scholar,'Google Scholar',false,'out')}
     <h3>Co-authors</h3><div class="people">${collaborators.map(name=>`<a href="${query('q',name)}">${esc(name)} ${icon('right')}</a>`).join('')}</div>
   </div></section>
@@ -237,4 +315,4 @@ for (const p of papers) {
     <section class="split related"><h2>Related research</h2><div>${related.map(shortLink).join('')}</div></section>
   </div>`,meta);
 }
-console.log(`Built ${papers.length} publications and 4 main pages.`);
+console.log(`Built ${papers.length} publications, ${essays.length} essays, and 5 main pages.`);

@@ -42,30 +42,51 @@
   const normalize = value => value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
   const matches = (text, input) => normalize(input).split(' ').every(word=>text.includes(word));
 
-  // Only the site-wide search needs a network request. The archive is static HTML.
-  let archive;
+  // The archive itself is static. Fetch the two indexes on the first search.
+  let archive, error=false;
   const suggestions = $('#suggestions');
   const searchResults = $('#matches');
   const searchTitle = $('h3',searchResults);
   const resultLinks = $('div',searchResults);
+  const allPapers = $('button',searchResults);
   function updateSearch() {
     const q=searchField.value.trim();
     suggestions.hidden = Boolean(q);
     searchResults.hidden = !q;
     resultLinks.replaceChildren();
+    allPapers.hidden=true;
     if(!q) return;
-    if(!archive) {searchTitle.textContent='Searching…';return}
+    if(!archive) {
+      searchTitle.textContent=error?'Press Enter to search the publication archive.':'Searching…';
+      allPapers.hidden=!error;
+      return;
+    }
     const items = archive.filter(item=>matches(item.index,q));
-    searchTitle.textContent=items.length ? `${items.length} ${items.length===1?'publication':'publications'}` : 'No matching publications. Try another title, topic, or author.';
-    for(const p of items.slice(0,5)) {
+    const papers=items.filter(item=>item.kind==='Publication');
+    const essays=items.filter(item=>item.kind==='Blog');
+    searchTitle.textContent=items.length ? `${items.length} ${items.length===1?'result':'results'}` : 'No matches. Try another title, topic or author.';
+    for(const p of [...papers.slice(0,5), ...essays]) {
       const link = document.createElement('a');
-      link.href='publications/'+p.slug+'/';
+      const tag = document.createElement('span');
+      tag.className='result-kind';
+      tag.textContent=p.kind;
+      link.href=(p.kind==='Blog'?'blog/':'publications/')+p.slug+'/';
       link.className='short-link';
-      link.textContent=p.title;
-      link.append($('.drop-links .icon').cloneNode(true));
+      link.append(tag,document.createTextNode(p.title),$('.drop-links .icon').cloneNode(true));
       resultLinks.append(link);
     }
-    $('button',searchResults).hidden=!items.length;
+    allPapers.hidden=!papers.length;
+  }
+  $('form',dialog).addEventListener('submit',event=>{
+    if(archive && searchField.value.trim() && allPapers.hidden) {
+      event.preventDefault();
+      resultLinks.firstElementChild?.click();
+    }
+  });
+  async function index(url) {
+    const response=await fetch(url);
+    if(!response.ok) throw Error('Missing search index');
+    return response.json();
   }
   searchOpen.addEventListener('click',async()=>{
     showMenu(null);
@@ -74,24 +95,22 @@
     updateSearch();
     if(!archive) {
       try {
-        const response=await fetch('publications.json');
-        if(!response.ok) throw Error('Missing search index');
-        const data=await response.json();
-        archive=data.map(item=>({...item,index:normalize([item.title,item.area,item.venue,item.year,...item.authors,item.summary,item.doi].join(' '))}));
-        updateSearch();
-      } catch {
-        searchTitle.textContent='Press Enter to search the publication archive.';
-        $('button',searchResults).hidden=false;
-        searchField.addEventListener('input',()=>{searchTitle.textContent='Press Enter to search the publication archive.'});
-      }
+        const [papers,essays]=await Promise.all([index('publications.json'),index('blog.json')]);
+        archive=[
+          ...papers.map(p=>({kind:'Publication',slug:p.slug,title:p.title,index:normalize([p.title,p.area,p.venue,p.year,...p.authors,p.summary,p.doi,p.url].join(' '))})),
+          ...essays.map(p=>({kind:'Blog',slug:p.slug,title:p.title,index:normalize(['blog',p.date,p.title,p.summary,...p.sections.flat()].join(' '))}))
+        ];
+      } catch {error=true}
+      updateSearch();
     }
   });
   searchField.addEventListener('input',updateSearch);
   $('[data-dismiss]').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',event=>{
-    if(event.clientY>dialog.getBoundingClientRect().bottom || event.target.closest('a')) dialog.close();
+    const r=dialog.getBoundingClientRect();
+    if(event.target.closest('a') || (event.target===dialog && (event.clientX<r.left || event.clientX>r.right || event.clientY<r.top || event.clientY>r.bottom))) dialog.close();
   });
-  dialog.addEventListener('close',()=>{searchField.value=''; searchOpen.focus({preventScroll:true})});
+  dialog.addEventListener('close',()=>{searchField.value='';searchOpen.focus({preventScroll:true})});
 
   const filters = $('#filters');
   if(filters) {
@@ -162,31 +181,136 @@
   }
 
   const stage=$('.hero-stage');
-  let x=0,y=0,scheduled=false;
+  const root=document.documentElement;
+  const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  if(stage && root.classList.contains('loading')) {
+    const y=$('.artwork img');
+    const finish=()=>root.classList.remove('loading');
+    const assets=Promise.allSettled([document.fonts?.ready,y.decode?.(),delay(650)]);
+    Promise.race([assets,delay(1350)]).then(finish);
+    window.addEventListener('keydown',finish,{once:true});
+    window.addEventListener('pointerdown',finish,{once:true});
+    window.addEventListener('scroll',finish,{once:true,passive:true});
+  }
+  for(const surface of [header,...$$('.pill.dark')]) {
+    surface.addEventListener('pointermove',e=>{
+      if(motion.matches || e.pointerType!=='mouse') return;
+      const r=surface.getBoundingClientRect();
+      surface.style.setProperty('--shine',100*(e.clientX-r.left)/r.width+'%');
+    });
+  }
+  let frame=0, x=0, y=0;
+  const update=()=>{if(!frame) frame=requestAnimationFrame(paint)};
+  const zoom=$('.magnify');
+  const zoomed=()=>zoom?.getAttribute('aria-pressed')==='true';
+  const title=$('.hero-copy h1');
+  const letters=$$('.letter');
+  const palette=['#118071','#a85932','#8361b5','#c67720'];
+  let pointer, centers=[];
   function paint() {
-    scheduled=false;
+    frame=0;
     header.classList.toggle('raised',scrollY>4);
     if(!stage||motion.matches) return;
-    const progress=Math.min(1,scrollY/stage.offsetHeight);
-    stage.style.setProperty('--fly-x',`${x*14+progress*42}px`);
-    stage.style.setProperty('--fly-y',`${y*10-progress*40}px`);
-    stage.style.setProperty('--tilt',`${x*2-progress*7}deg`);
-    stage.style.setProperty('--drift',`${progress*28}px`);
+    const travel=Math.min(1,scrollY/stage.offsetHeight);
+    const still=zoomed();
+    stage.style.setProperty('--sx',(still?0:x*21)+'px');
+    stage.style.setProperty('--sy',(still?0:y*19-travel*42)+'px');
+    stage.style.setProperty('--turn',(still?0:x*3.2-travel*5)+'deg');
+    stage.style.setProperty('--drift',travel*22+'px');
+    if(!centers.length) return;
+    const r=title.getBoundingClientRect();
+    for(let i=0;i<letters.length;i++) {
+      const letter=letters[i],center=centers[i];
+      const distance=pointer ? Math.hypot(center.x+r.left-pointer.x,center.y+r.top-pointer.y) : Infinity;
+      const power=Math.max(0,1-distance/(r.height*.58))**1.5;
+      letter.classList.toggle('lit',power>.48);
+      letter.style.setProperty('--lift',(-.14*power)+'em');
+      letter.style.setProperty('--stretch',1+.12*power);
+    }
+    if(!pointer) centers=[];
   }
-  function schedule() {
-    if(!scheduled) {scheduled=true; requestAnimationFrame(paint)}
-  }
-  window.addEventListener('scroll',schedule,{passive:true});
-  window.addEventListener('resize',schedule,{passive:true});
+  window.addEventListener('scroll',update,{passive:true});
+  window.addEventListener('resize',update,{passive:true});
   if(stage) {
-    stage.addEventListener('pointermove',event=>{
-      if(event.pointerType!=='mouse' || motion.matches) return;
-      const bounds=stage.getBoundingClientRect();
-      x=(event.clientX-bounds.left)/bounds.width-.5;
-      y=(event.clientY-bounds.top)/bounds.height-.5;
-      schedule();
+    stage.addEventListener('pointermove',e=>{
+      if(e.pointerType!=='mouse' || motion.matches) return;
+      const r=stage.getBoundingClientRect();
+      x=(e.clientX-r.left)/r.width-.5;
+      y=(e.clientY-r.top)/r.height-.5;
+      update();
     });
-    stage.addEventListener('pointerleave',()=>{x=0;y=0;schedule()});
+    stage.addEventListener('pointerleave',()=>{x=0;y=0;update()});
+    letters.forEach((letter,i)=>letter.style.setProperty('--tint',palette[Math.floor(i/3)%palette.length]));
+    title.addEventListener('pointermove',e=>{
+      if(e.pointerType!=='mouse'||motion.matches) return;
+      if(!centers.length) {
+        const t=title.getBoundingClientRect();
+        centers=letters.map(letter=>{
+          const r=letter.getBoundingClientRect();
+          return {x:r.left+r.width/2-t.left,y:r.top+r.height/2-t.top};
+        });
+      }
+      pointer={x:e.clientX,y:e.clientY};
+      update();
+    });
+    title.addEventListener('pointerleave',()=>{pointer=null;update()});
+    let ripple=[];
+    title.addEventListener('click',e=>{
+      if(motion.matches || !title.animate) return;
+      ripple.forEach(effect=>effect.cancel());
+      const from=Math.max(0,letters.indexOf(e.target));
+      ripple=letters.map((letter,i)=>letter.animate([
+        {},{transform:'translateY(-.16em) scale(1.06)',color:palette[i%4],offset:.4},{}
+      ],{duration:530,easing:'ease-in-out',delay:Math.abs(i-from)*34}));
+    });
+    motion.addEventListener('change',()=>{
+      ripple.forEach(effect=>effect.cancel());
+      pointer=null; x=y=0;
+      letters.forEach(l=>l.classList.remove('lit'));
+      update();
+    });
+
+    // The lens samples the exact same image. Its centre stays on the chosen detail.
+    const sculpture=$('.sculpture'),art=$('.artwork'),lens=$('.loupe');
+    const clamp=n=>Math.min(.94,Math.max(.06,n));
+    const point={x:.33,y:.19};
+    function inspect() {
+      const size=art.clientWidth*2.15;
+      const radius=lens.clientWidth/2;
+      lens.style.left=point.x*100+'%';
+      lens.style.top=point.y*100+'%';
+      lens.style.backgroundSize=size+'px auto';
+      lens.style.backgroundPosition=`${radius-size*point.x}px ${radius-size*point.y}px`;
+    }
+    function toggleLens(enabled) {
+      sculpture.classList.toggle('zoomed',enabled);
+      zoom.setAttribute('aria-pressed',String(enabled));
+      zoom.title=enabled?'Close magnifier':'Magnify the Yaazhi';
+      if(enabled) {point.x=.33;point.y=.19;inspect()}
+      update();
+    }
+    zoom.addEventListener('click',()=>toggleLens(!zoomed()));
+    function aim(e) {
+      if(!zoomed()) return;
+      const r=art.getBoundingClientRect();
+      point.x=clamp((e.clientX-r.left)/r.width);
+      point.y=clamp((e.clientY-r.top)/r.height);
+      inspect();
+    }
+    art.addEventListener('pointermove',aim);
+    art.addEventListener('pointerdown',aim);
+    window.addEventListener('resize',()=>{if(zoomed()) inspect()});
+    document.addEventListener('keydown',e=>{
+      if(!zoomed() || dialog.open) return;
+      if(e.key==='Escape') {toggleLens(false);return}
+      if(e.target!==zoom) return;
+      const shift={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+      if(!shift) return;
+      e.preventDefault();
+      point.x=clamp(point.x+shift[0]*.065);
+      point.y=clamp(point.y+shift[1]*.065);
+      inspect();
+    });
   }
   paint();
   if('IntersectionObserver' in window && !motion.matches) {
