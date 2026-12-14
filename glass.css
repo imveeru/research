@@ -28,7 +28,7 @@ body {
 .header .search-toggle {padding-inline:10px 0}
 .header .search-toggle:hover {color:var(--blue);background:transparent;box-shadow:none}
 /* Let the page colour show through each panel. Keep the rim and type sharp. */
-.drop,#mobile-menu,dialog {
+.drop,#mobile-menu,dialog,.filter-list {
   --line:#244a721f;
   background:
     radial-gradient(ellipse 26% 45% at var(--shine,25%) -16%,#ffffffed,transparent),
@@ -63,10 +63,10 @@ body {
 #mobile-menu a:first-child {border-top:0}
 dialog input::placeholder {color:#48576c;opacity:1}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
-  .drop,#mobile-menu,dialog {background-color:#f1f6ff}
+  .drop,#mobile-menu,dialog,.filter-list {background-color:#f1f6ff}
 }
 @media(prefers-reduced-transparency:reduce) {
-  .drop,#mobile-menu,dialog {background:#f4f8ff;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .drop,#mobile-menu,dialog,.filter-list {background:#f4f8ff;-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 dialog {inset:3vh auto auto 50%;translate:-50% 0;width:min(95vw,1120px);border-radius:34px;overscroll-behavior:contain}
 dialog form {width:90%;padding-block:20px 42px}
@@ -98,9 +98,65 @@ dialog h3 {line-height:1.4}
   .header::before {background:linear-gradient(#edf4ff 60%,transparent)}
 }
 
+/* Glass controls share the tint of the navigation panels. */
+.field,.filter {
+  border-color:#48668a40;
+  background:var(--glass),linear-gradient(112deg,#f6faff,#edf4fc);
+  box-shadow:var(--rim),0 3px 9px #21466d08;
+}
+.field>.icon,.filter-trigger>.icon,.choice-mark>.icon {color:#48627f;width:19px;height:19px}
+.filter-trigger>.chevron {width:16px;height:16px;stroke-width:2.1}
+.field:hover,.filter:hover {border-color:#829ab9;background-color:#e5f0ff}
+.field:focus-within,.filter:focus-within,.filter:has([aria-expanded=true]) {
+  border-color:#4285f4;box-shadow:var(--rim),0 0 0 3px #4285f420,0 5px 20px #255a9c0a;
+}
+.filter :is(.filter-trigger,select):focus-visible {outline:none}
+.filter.active,.filter:has([aria-expanded=true]) {
+  background:var(--glass),linear-gradient(135deg,#deedff,#c9e1fb);
+  color:#134a9d;font-weight:500;
+}
+.filter.active {border-color:#80b1f3}
+.field:focus-within>.icon,.filter.active .icon,.filter-trigger[aria-expanded=true] .icon {color:var(--blue)}
+@media(prefers-reduced-transparency:no-preference) {
+  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+    .filter-list {background-color:#f2f7ff59}
+  }
+}
+.filter-list {
+  animation:menu-in .21s var(--ease);
+}
+.filter-list.above {transform-origin:bottom center}
+@keyframes menu-in {from{opacity:0;scale:.98}to{opacity:1;scale:1}}
+.filter-list [role=option] {transition:background-color .16s ease,box-shadow .16s ease}
+.filter-list [aria-selected=true] {
+  background:#c4ddffc9;color:#124890;font-weight:550;
+  box-shadow:inset 0 1px 1px #ffffffb0,inset 0 -1px 2px #2864b21f;
+}
+.filter-list [aria-selected=true] :is(.check,.choice-count,.icon) {color:#1556b0}
+.filter-list .highlighted:not([aria-selected=true]),.filter-list [role=option]:hover:not([aria-selected=true]) {
+  background:#ffffffbc;box-shadow:inset 0 0 0 1px white,0 1px 5px #244a7217;
+}
+.filter-list .highlighted:not([aria-selected=true]) {outline:2px solid #4285f4;outline-offset:-2px}
+.clear-query,#clear {color:#185abc;transition:background-color .2s,box-shadow .2s}
+.field .clear-query {color:#435d7f}
+.clear-query:hover,#clear:hover {background:#dceafe;color:#174ea6;box-shadow:var(--rim)}
+:is(.filter-list,#site-search,#mobile-menu,.drop,pre) {scrollbar-width:thin;scrollbar-color:#809ab9 transparent}
+:is(.filter-list,#site-search,#mobile-menu,.drop,pre)::-webkit-scrollbar {width:8px;height:8px}
+:is(.filter-list,#site-search,#mobile-menu,.drop,pre)::-webkit-scrollbar-thumb {border-radius:10px;background-color:#809ab9;border:2px solid transparent;background-clip:padding-box}
+.topic {transition:background-color .24s}
+.topic[open] {background:linear-gradient(115deg,#eef6ff00,#eef6ffb0 44%,#eef6ff00)}
+.topic[open] summary,.topic summary:hover {color:#174ea6}
+.topic[open] .circle,#cite[aria-expanded=true] {background:var(--glass),#d5e8ff;color:#174ea6;border-color:#abc9eb;box-shadow:var(--rim)}
+#bibtex {background:var(--glass),#eaf2fc;border:1px solid #d6e2f1;box-shadow:var(--rim)}
+#bibtex pre {color:#233d5e;line-height:1.6}
+@media(forced-colors:active) {
+  .filter:focus-within,.field:focus-within,.filter-list .highlighted {outline:2px solid Highlight;outline-offset:-2px}
+  .filter-list [aria-selected=true] {border:1px solid Highlight}
+}
+
 /* A single, bounded introduction. The site also works with scripting off. */
 .preloader {
-  position:fixed;inset:0;z-index:300;display:grid;place-items:center;
+  position:fixed;inset:0;z-index:9;display:grid;place-items:center;
   background:radial-gradient(circle,#e3edf9,#fff 44%);
   opacity:0;visibility:hidden;pointer-events:none;
   transition:opacity .32s ease,visibility 0s .32s;
@@ -124,7 +180,7 @@ dialog h3 {line-height:1.4}
 @keyframes turn {to{transform:rotate(360deg)}}
 @keyframes rise {from{opacity:0;translate:0 18px}to{opacity:1;translate:none}}
 .inside main {animation:rise .62s var(--ease) both}
-.loading :is(.header,.hero-stage) {visibility:hidden}
+.loading .hero-stage {visibility:hidden}
 /* Original staggered title. Each row and the two drawings share the stage. */
 .hero {overflow:clip}
 .hero-stage {position:relative;container-type:inline-size;height:clamp(486px,42vw,675px)}
@@ -199,7 +255,6 @@ dialog h3 {line-height:1.4}
   55% {opacity:1;translate:0 -.065em;rotate:-2deg;scale:1.035;color:var(--tint)}
   100% {opacity:1;translate:0 0;rotate:0deg;scale:1}
 }
-html:not(.loading) .home .header {animation:appear .55s var(--ease) both}
 html:not(.loading) .hero-stage .letter {animation:color-entry .88s calc(.06s + var(--n) * 38ms) cubic-bezier(.28,.74,.32,1) backwards}
 html:not(.loading) .hero-stage .hero-copy p {animation:rise .8s .49s var(--ease) backwards}
 html:not(.loading) .hero-stage .hero-art {animation:flight-in 1.45s var(--ease) backwards}
@@ -338,14 +393,10 @@ html:not(.loading) .hero-stage .drawing {animation:appear .35s .22s both}
   .bar .wordmark {font-size:16px;gap:5px}
   .header .circle,.search-toggle {width:36px;height:36px}
 }
-@media(prefers-reduced-motion:reduce) {
-  html.loading:not(.full-motion) .preloader {visibility:hidden}
-  html.loading:not(.full-motion) :is(.header,.hero-stage) {visibility:visible}
-  html:not(.full-motion) .hero-stage :is(.sculpture,.letter,.title-row,.pencil,.flight-path) {transform:none!important}
-  html:not(.full-motion) :is(.pill,.circle,.search-toggle) {scale:1!important}
-}
+html.reduced-motion .hero-stage :is(.sculpture,.letter,.title-row,.pencil,.flight-path) {transform:none!important}
+html.reduced-motion :is(.pill,.circle,.search-toggle) {scale:1!important}
 
-.page-sweep {position:fixed;inset:0;z-index:250;width:100%;height:100%;pointer-events:none}
+.page-sweep {position:fixed;inset:0;z-index:9;width:100%;height:100%;pointer-events:none}
 .page-sweep.fallback {
   background:linear-gradient(106deg,transparent 40%,#4285f452 46%,#ea43352c 49%,#fbbc053d 51%,#34a85342 54%,transparent 60%);
   background-size:330% 100%;animation:pass .85s ease-in-out both;

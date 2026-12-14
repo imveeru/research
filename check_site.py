@@ -36,6 +36,9 @@ class Page(HTMLParser):
         self.meta, self.text = defaultdict(list), defaultdict(str)
         self.tags, self.active, self.targets = Counter(), set(), set()
         self.rows, self.marks = [], []
+        self.searches = Counter()
+        self.filters = {}
+        self.dialog_id = self.form = self.select = None
         self.logo_locations = set()
         self.hero_classes = set()
         self.in_hero = False
@@ -55,10 +58,35 @@ class Page(HTMLParser):
         check("github" not in self.text["footer"].lower(), f"{path}: GitHub in footer")
         for name in ("viewport", "description", "og:title", "og:description"):
             check(len(self.meta[name]) == 1 and tidy(self.meta[name][0]), f"{path}: missing or duplicate {name}")
+        check(self.searches["site-search"] == 1, f"{path}: expected one searchbox in the site search dialog")
+        if path == ARCHIVE:
+            check(self.searches["filters"] == 1, f"{path}: expected one publication searchbox")
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         classes = a.get("class", "").split()
+        if tag == "dialog":
+            self.dialog_id = a.get("id")
+        if tag == "form":
+            self.form = self.dialog_id or a.get("id")
+        if tag == "input" and a.get("type") == "search" and self.form in ("site-search", "filters"):
+            self.searches[self.form] += 1
+            check(a.get("name") == "q" and not a.get("value"), f"{self.path}: invalid {self.form} query field")
+            check(tidy(a.get("aria-label") or a.get("aria-labelledby") or "") and
+                  "disabled" not in a and "hidden" not in a and a.get("aria-hidden") != "true",
+                  f"{self.path}: inaccessible {self.form} searchbox")
+        if self.form == "filters" and tag == "select":
+            name = a.get("name")
+            check(name not in self.filters, f"{self.path}: duplicate {name} filter")
+            check("multiple" not in a and "disabled" not in a and
+                  tidy(a.get("aria-label") or a.get("aria-labelledby") or ""),
+                  f"{self.path}: invalid {name} filter")
+            self.select = self.filters[name] = []
+        if tag == "option" and self.select is not None:
+            value = a.get("value")
+            check("disabled" not in a and ("selected" not in a or value == ""),
+                  f"{self.path}: disabled or preselected filter value {value!r}")
+            self.select.append(value)
         if tag == "section" and "hero" in classes:
             self.in_hero = True
         if self.in_hero:
@@ -105,6 +133,12 @@ class Page(HTMLParser):
         return urlsplit(urljoin(BASE, url)).path == urlsplit(urljoin(BASE, LOGO)).path
 
     def handle_endtag(self, tag):
+        if tag == "select":
+            self.select = None
+        if tag == "form":
+            self.form = None
+        if tag == "dialog":
+            self.dialog_id = None
         if tag == "section":
             self.in_hero = False
         if tag == self.button_tag:
@@ -165,6 +199,13 @@ for path in ("index.html", ARCHIVE, CONFERENCES, BLOG, "about/index.html"):
     check(path in pages, f"Missing {path}")
 check(len({tidy(p.text["title"]) for p in pages.values()}) == len(pages), "Duplicate HTML page titles")
 if ARCHIVE in pages:
+    filters = pages[ARCHIVE].filters
+    check(set(filters) == {"area", "year", "venue"}, "Expected area, year and venue filters")
+    for key in ("area", "year", "venue"):
+        values = filters.get(key, [])
+        check(values[:1] == [""], f"{key} filter must start with the unfiltered option")
+        check(Counter(values[1:]) == Counter({str(p[key]) for p in papers}),
+              f"{key} filter must contain each value from publications.json exactly once")
     rows = [(p["slug"], str(p["year"]), p["venue"], p["area"]) for p in papers]
     check(Counter(rows) == Counter(pages[ARCHIVE].rows), "Archive rows or filter data differ from publications.json")
     check(any(row[0] == "textfx" for row in pages[ARCHIVE].rows), "TextFX missing from archive")

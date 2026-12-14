@@ -20,9 +20,13 @@
 <link rel="icon" type="image/svg+xml" href="assets/forma.svg">
 
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/google-sans-flex.woff2">
-<link rel="stylesheet" href="styles.css?v=168dc0427a">
-<link rel="stylesheet" href="glass.css?v=fdc5f6784a">
-<script src="site.js?v=c46cdafeb1" defer></script>
+<script>
+  const reduced = new URLSearchParams(location.search).get('motion') === 'reduced';
+  document.documentElement.classList.add(reduced ? 'reduced-motion' : 'full-motion');
+</script>
+<link rel="stylesheet" href="styles.css?v=81e8b598ba">
+<link rel="stylesheet" href="glass.css?v=57ee0f3925">
+<script src="site.js?v=38f6bee356" defer></script>
 </head>
 <body class="inside">
 
@@ -48,6 +52,7 @@
   <dialog id="site-search" aria-label="Search research and blog">
     <form class="wrap" action="publications/">
       <div class="search-row"><svg aria-hidden="true" class="icon search" viewBox="0 0 24 24"><path d="M16.5 16.5 21 21M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z"/></svg><input name="q" type="search" placeholder="Search research and blog" autocomplete="off" aria-label="Search research and blog" autofocus>
+      <button type="button" class="clear-query" aria-label="Clear search" hidden>Clear</button>
       <button class="circle" aria-label="Close search" type="button" data-dismiss><svg aria-hidden="true" class="icon close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
       <div id="suggestions"><h3>Research areas</h3><div class="drop-links"><a href="publications/?area=Creative%20AI"><i style="--dot:#4285F4"></i>Creative AI <svg aria-hidden="true" class="icon right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a href="publications/?area=Visual%20Computing"><i style="--dot:#EA4335"></i>Visual Computing <svg aria-hidden="true" class="icon right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a href="publications/?area=Human-Computer%20Interaction"><i style="--dot:#34A853"></i>Human-computer interaction <svg aria-hidden="true" class="icon right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a href="publications/?area=Applied%20AI"><i style="--dot:#FBBC05"></i>Applied AI <svg aria-hidden="true" class="icon right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div></div>
       <div id="matches" hidden><h3 aria-live="polite"></h3><div></div><button class="pill" type="submit">View matching publications <svg aria-hidden="true" class="icon right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
@@ -57,12 +62,102 @@
 <div class="wrap interior">
   <h1>Publications</h1>
   <form id="filters" role="search" aria-label="Search the archive">
-    <label class="field"><svg aria-hidden="true" class="icon search" viewBox="0 0 24 24"><path d="M16.5 16.5 21 21M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z"/></svg><input type="search" placeholder="Search titles, authors, or topics" aria-label="Search publications" name="q" autocomplete="off"></label>
-    <label class="filter"><select name="area" aria-label="All research areas"><option value="">All research areas</option><option value="Creative AI">Creative AI</option><option value="Visual Computing">Visual Computing</option><option value="Human-Computer Interaction">Human-Computer Interaction</option><option value="Applied AI">Applied AI</option></select><svg aria-hidden="true" class="icon chevron" viewBox="0 0 24 24"><path d="m6.5 9 5.5 5.5L17.5 9"/></svg></label>
-    <label class="filter"><select name="year" aria-label="All years"><option value="">All years</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option></select><svg aria-hidden="true" class="icon chevron" viewBox="0 0 24 24"><path d="m6.5 9 5.5 5.5L17.5 9"/></svg></label>
-    <label class="filter"><select name="venue" aria-label="All venues"><option value="">All venues</option><option value="ACM COMPUTE">ACM COMPUTE</option><option value="Advances in Communication and Applications">Advances in Communication and Applications</option><option value="EvoMUSART">EvoMUSART</option><option value="GECCO Companion">GECCO Companion</option><option value="IEEE EDUCON">IEEE EDUCON</option><option value="IEEE Potentials">IEEE Potentials</option><option value="NeurIPS Creative AI">NeurIPS Creative AI</option><option value="SIGGRAPH Asia Posters">SIGGRAPH Asia Posters</option><option value="SIGGRAPH Posters">SIGGRAPH Posters</option><option value="arXiv preprint">arXiv preprint</option></select><svg aria-hidden="true" class="icon chevron" viewBox="0 0 24 24"><path d="m6.5 9 5.5 5.5L17.5 9"/></svg></label>
+    <div class="field"><svg aria-hidden="true" class="icon search" viewBox="0 0 24 24"><path d="M16.5 16.5 21 21M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z"/></svg><input type="search" placeholder="Search titles, authors, or topics" aria-label="Search publications" name="q" autocomplete="off"><button type="button" class="clear-query" aria-label="Clear publication search" hidden><svg aria-hidden="true" class="icon close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+    <div class="filter" data-kind="area">
+    <select name="area" aria-label="Research area"><option value="">All research areas</option><option value="Creative AI">Creative AI</option><option value="Visual Computing">Visual Computing</option><option value="Human-Computer Interaction">Human-computer interaction</option><option value="Applied AI">Applied AI</option></select>
+    <svg aria-hidden="true" class="icon chevron" viewBox="0 0 24 24"><path d="m6.5 9 5.5 5.5L17.5 9"/></svg>
+    <button class="filter-trigger" type="button" role="combobox" aria-label="Research area" aria-haspopup="listbox" aria-expanded="false" aria-controls="options-area" hidden>
+      <svg aria-hidden="true" class="icon areas" viewBox="0 0 24 24"><path d="M7 3 2 11h10L7 3ZM3 15h7v6H3zM21 17.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z"/></svg><span class="choice-text">All research areas</span><svg aria-hidden="true" class="icon chevron" viewBox="0 0 24 24"><path d="m6.5 9 5.5 5.5L17.5 9"/></svg>
+    </button>
+    <div class="filter-list" data-kind="area" role="listbox" id="options-area" aria-label="Research area" hidden>
+      <div role="option" id="opt-area-0" aria-selected="true">
+        <span class="choice-mark" aria-hidden="true"><svg aria-hidden="true" class="icon areas" viewBox="0 0 24 24"><path d="M7 3 2 11h10L7 3ZM3 15h7v6H3zM21 17.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z"/></svg></span><span>All research areas</span>
+        <span class="choice-count" aria-hidden="true"></span><svg aria-hidden="true" class="icon check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></svg>
+      </div><div role="option" id="opt-area-1" aria-selected="false">
+        <span class="choice-mark" aria-hidden="true"><i style="--dot:#4285F4"></i></span><span>Creative AI</span>
+        <span class="choice-count" aria-hidden="true"></span><svg aria-hidden="true" class="icon check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></svg>
+      </div><div role="option" id="opt-area-2" aria-selected="false">
+        <span class="choice-mark" aria-hidden="true"><i style="--dot:#EA4335"></i></span><span>Visual Computing</span>
+        <span class="choice-count" aria-hidden="true"></span><svg aria-hidden="true" class="icon check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></svg>
+      </div><div role="option" id="opt-area-3" aria-selected="false">
+        <span class="choice-mark" aria-hidden="true"><i style="--dot:#34A853"></i></span><span>Human-computer interaction</span>
+        <span class="choice-count" aria-hidden="true"></span><svg aria-hidden="true" class="icon check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></svg>
+      </div><div role="option" id="opt-area-4" aria-selected="false">
+        <span class="choice-mark" aria-hidden="true"><i style="--dot:#FBBC05"></i></span><span>Applied AI</span>
+        <span class="choice-count" aria-hidden="true"></span><svg aria-hidden="true" class="icon check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></svg>
+      </div>
+    </div>
+  </div>
+    <div class="filter" data-kind="year">
+    <select name="year" aria-label="Year"><option value="">All years</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option></select>
+    <svg aria-hidden="true" class="icon chevron" viewBox="0 0 24 24"><path d="m6.5 9 5.5 5.5L17.5 9"/></svg>
+    <button class="filter-trigger" type="button" role="combobox" aria-label="Year" aria-haspopup="listbox" aria-expanded="false" aria-controls="options-year" hidden>
+      <svg aria-hidden="true" class="icon calendar" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7.5 3v4M16.5 3v4M3 10h18m-13 5h3m3 0h2"/></svg><span class="choice-text">All years</span><svg aria-hidden="true" class="icon chevron" viewBox="0 0 24 24"><path d="m6.5 9 5.5 5.5L17.5 9"/></svg>
+    </button>
+    <div class="filter-list" data-kind="year" role="listbox" id="options-year" aria-label="Year" hidden>
+      <div role="option" id="opt-year-0" aria-selected="true">
+        <span class="choice-mark" aria-hidden="true"><svg aria-hidden="true" class="icon calendar" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7.5 3v4M16.5 3v4M3 10h18m-13 5h3m3 0h2"/></svg></span><span>All years</span>
+        <span class="choice-count" aria-hidden="true"></span><svg aria-hidden="true" class="icon check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></svg>
+      </div><div role="option" id="opt-year-1" aria-selected="false">
+        <span class="choice-mark" aria-hidden="true"></span><span>2026</span>
+        <span class="choice-count" aria-hidden="true"></span><svg aria-hidden="true" class="icon check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></svg>
+      </div><div role="option" id="opt-year-2" aria-selected="false">
+        <span class="choice-mark" aria-hidden="true"></span><span>2025</span>
+        <span class="choice-count" aria-hidden="true"></span><svg aria-hidden="true" class="icon check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></svg>
+      </div><div role="option" id="opt-year-3" aria-selected="false">
+        <span class="choice-mark" aria-hidden="true"></span><span>2024</span>
+        <span class="choice-count" aria-hidden="true"></span><svg aria-hidden="true" class="icon check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></svg>
+      </div><div role="option" id="opt-year-4" aria-selected="false">
+        <span class="choice-mark" aria-hidden="true"></span><span>2023</span>
+        <span class="choice-count" aria-hidden="true"></span><svg aria-hidden="true" class="icon check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></svg>
+      </div>
+    </div>
+  </div>
+    <div class="filter" data-kind="venue">
+    <select name="venue" aria-label="Venue"><option value="">All venues</option><option value="ACM COMPUTE">ACM COMPUTE</option><option value="Advances in Communication and Applications">Advances in Communication and Applications</option><option value="EvoMUSART">EvoMUSART</option><option value="GECCO Companion">GECCO Companion</option><option value="IEEE EDUCON">IEEE EDUCON</option><option value="IEEE Potentials">IEEE Potentials</option><option value="NeurIPS Creative AI">NeurIPS Creative AI</option><option value="SIGGRAPH Asia Posters">SIGGRAPH Asia Posters</option><option value="SIGGRAPH Posters">SIGGRAPH Posters</option><option value="arXiv preprint">arXiv preprint</option></select>
+    <svg aria-hidden="true" class="icon chevron" viewBox="0 0 24 24"><path d="m6.5 9 5.5 5.5L17.5 9"/></svg>
+    <button class="filter-trigger" type="button" role="combobox" aria-label="Venue" aria-haspopup="listbox" aria-expanded="false" aria-controls="options-venue" hidden>
+      <svg aria-hidden="true" class="icon venue" viewBox="0 0 24 24"><path d="M3 8 12 3l9 5v1H3ZM6 12v6m6-6v6m6-6v6M3 21h18"/></svg><span class="choice-text">All venues</span><svg aria-hidden="true" class="icon chevron" viewBox="0 0 24 24"><path d="m6.5 9 5.5 5.5L17.5 9"/></svg>
+    </button>
+    <div class="filter-list" data-kind="venue" role="listbox" id="options-venue" aria-label="Venue" hidden>
+      <div role="option" id="opt-venue-0" aria-selected="true">
+        <span class="choice-mark" aria-hidden="true"><svg aria-hidden="true" class="icon venue" viewBox="0 0 24 24"><path d="M3 8 12 3l9 5v1H3ZM6 12v6m6-6v6m6-6v6M3 21h18"/></svg></span><span>All venues</span>
+        <span class="choice-count" aria-hidden="true"></span><svg aria-hidden="true" class="icon check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></svg>
+      </div><div role="option" id="opt-venue-1" aria-selected="false">
+        <span class="choice-mark" aria-hidden="true"><img src="assets/marks/acm-india.webp" alt="" width="24" height="20"></span><span>ACM COMPUTE</span>
+        <span class="choice-count" aria-hidden="true"></span><svg aria-hidden="true" class="icon check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></svg>
+      </div><div role="option" id="opt-venue-2" aria-selected="false">
+        <span class="choice-mark" aria-hidden="true"><img src="assets/marks/nmit.webp" alt="" width="24" height="20"></span><span>Advances in Communication and Applications</span>
+        <span class="choice-count" aria-hidden="true"></span><svg aria-hidden="true" class="icon check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></svg>
+      </div><div role="option" id="opt-venue-3" aria-selected="false">
+        <span class="choice-mark" aria-hidden="true"><img src="assets/marks/evostar.webp" alt="" width="24" height="20"></span><span>EvoMUSART</span>
+        <span class="choice-count" aria-hidden="true"></span><svg aria-hidden="true" class="icon check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></svg>
+      </div><div role="option" id="opt-venue-4" aria-selected="false">
+        <span class="choice-mark" aria-hidden="true"><img src="assets/marks/gecco.webp" alt="" width="24" height="20"></span><span>GECCO Companion</span>
+        <span class="choice-count" aria-hidden="true"></span><svg aria-hidden="true" class="icon check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></svg>
+      </div><div role="option" id="opt-venue-5" aria-selected="false">
+        <span class="choice-mark" aria-hidden="true"><img src="assets/marks/educon.svg" alt="" width="24" height="20"></span><span>IEEE EDUCON</span>
+        <span class="choice-count" aria-hidden="true"></span><svg aria-hidden="true" class="icon check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></svg>
+      </div><div role="option" id="opt-venue-6" aria-selected="false">
+        <span class="choice-mark" aria-hidden="true"><svg aria-hidden="true" class="icon venue" viewBox="0 0 24 24"><path d="M3 8 12 3l9 5v1H3ZM6 12v6m6-6v6m6-6v6M3 21h18"/></svg></span><span>IEEE Potentials</span>
+        <span class="choice-count" aria-hidden="true"></span><svg aria-hidden="true" class="icon check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></svg>
+      </div><div role="option" id="opt-venue-7" aria-selected="false">
+        <span class="choice-mark" aria-hidden="true"><img src="assets/marks/neurips.svg" alt="" width="24" height="20"></span><span>NeurIPS Creative AI</span>
+        <span class="choice-count" aria-hidden="true"></span><svg aria-hidden="true" class="icon check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></svg>
+      </div><div role="option" id="opt-venue-8" aria-selected="false">
+        <span class="choice-mark" aria-hidden="true"><img src="assets/marks/siggraph.webp" alt="" width="24" height="20"></span><span>SIGGRAPH Asia Posters</span>
+        <span class="choice-count" aria-hidden="true"></span><svg aria-hidden="true" class="icon check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></svg>
+      </div><div role="option" id="opt-venue-9" aria-selected="false">
+        <span class="choice-mark" aria-hidden="true"><img src="assets/marks/siggraph.webp" alt="" width="24" height="20"></span><span>SIGGRAPH Posters</span>
+        <span class="choice-count" aria-hidden="true"></span><svg aria-hidden="true" class="icon check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></svg>
+      </div><div role="option" id="opt-venue-10" aria-selected="false">
+        <span class="choice-mark" aria-hidden="true"><svg aria-hidden="true" class="icon venue" viewBox="0 0 24 24"><path d="M3 8 12 3l9 5v1H3ZM6 12v6m6-6v6m6-6v6M3 21h18"/></svg></span><span>arXiv preprint</span>
+        <span class="choice-count" aria-hidden="true"></span><svg aria-hidden="true" class="icon check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></svg>
+      </div>
+    </div>
+  </div>
   </form>
-  <div class="results-bar"><h2 id="count" aria-live="polite">17 publications</h2><button class="text-link" id="clear" hidden>Clear filters <svg aria-hidden="true" class="icon close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+  <div class="results-bar"><h2 id="count" aria-live="polite">17 publications</h2><button class="text-link" id="clear" hidden><svg aria-hidden="true" class="icon reset" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg>Clear filters</button></div>
   <div id="results"><article class="paper" data-area="Human-Computer Interaction" data-year="2026" data-venue="SIGGRAPH Asia Posters" data-slug="poster-memory" data-doi="10.1145/3829333.3847956">
   <div class="meta"><img class="mark siggraph" src="assets/marks/siggraph.webp" width="28" height="28" alt="" aria-hidden="true" title="ACM SIGGRAPH"><span>SIGGRAPH Asia Posters 2026</span></div>
   <h3><a href="publications/poster-memory/">Remembered or Forgotten? Measuring Post-Exposure Persistence for Graphic Design Posters <svg aria-hidden="true" class="icon right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></h3>

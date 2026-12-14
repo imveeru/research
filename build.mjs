@@ -52,6 +52,10 @@ for (const p of papers) {
 }
 
 const glyphs = {
+  areas:'M7 3 2 11h10L7 3ZM3 15h7v6H3zM21 17.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z',
+  calendar:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7.5 3v4M16.5 3v4M3 10h18m-13 5h3m3 0h2',
+  venue:'M3 8 12 3l9 5v1H3ZM6 12v6m6-6v6m6-6v6M3 21h18',
+  reset:'M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6',
   right:'M4 12h16m-7-7 7 7-7 7', up:'M12 20V4m-7 7 7-7 7 7', out:'M5.5 18.5l13-13M7 5.5h11.5V17',
   chevron:'m6.5 9 5.5 5.5L17.5 9', close:'M5 5l14 14M19 5 5 19', menu:'M3 6h18M3 12h18M3 18h18',
   search:'M16.5 16.5 21 21M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z',
@@ -87,6 +91,7 @@ function header(current) {
   <dialog id="site-search" aria-label="Search research and blog">
     <form class="wrap" action="publications/">
       <div class="search-row">${icon('search')}<input name="q" type="search" placeholder="Search research and blog" autocomplete="off" aria-label="Search research and blog" autofocus>
+      <button type="button" class="clear-query" aria-label="Clear search" hidden>Clear</button>
       <button class="circle" aria-label="Close search" type="button" data-dismiss>${icon('close')}</button></div>
       <div id="suggestions"><h3>Research areas</h3><div class="drop-links">${themes.map(areaLink).join('')}</div></div>
       <div id="matches" hidden><h3 aria-live="polite"></h3><div></div><button class="pill" type="submit">View matching publications ${icon('right')}</button></div>
@@ -133,6 +138,10 @@ ${meta}
 <link rel="icon" type="image/svg+xml" href="assets/forma.svg">
 ${!path?'<link rel="preload" as="image" href="assets/yaazhi.webp" fetchpriority="high">':''}
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/google-sans-flex.woff2">
+<script>
+  const reduced = new URLSearchParams(location.search).get('motion') === 'reduced';
+  document.documentElement.classList.add(reduced ? 'reduced-motion' : 'full-motion');
+</script>
 <link rel="stylesheet" href="${staticFiles['styles.css']}">
 <link rel="stylesheet" href="${staticFiles['glass.css']}">
 <script src="${staticFiles['site.js']}" defer></script>
@@ -140,9 +149,7 @@ ${!path?'<link rel="preload" as="image" href="assets/yaazhi.webp" fetchpriority=
 <body class="${path?'inside':'home'}">
 ${path?'':`<script>
 try {
-  const preview = new URLSearchParams(location.search).get('motion') === 'full';
-  if (preview) document.documentElement.classList.add('full-motion');
-  if (!location.hash && (preview || !matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+  if (!location.hash && !document.documentElement.classList.contains('reduced-motion')) {
     document.documentElement.classList.add('loading');
     setTimeout(()=>document.documentElement.classList.remove('loading'),1900);
   }
@@ -223,17 +230,40 @@ const row = p => `<article class="paper" data-area="${p.area}" data-year="${p.ye
   <p>${esc(p.summary)}</p>
   <a class="external" href="${esc(p.url)}">${p.venue==='NeurIPS Creative AI'?'OpenReview':p.venue==='arXiv preprint'?'arXiv':'Publisher'} ${icon('out')}</a>
 </article>`;
-const select = (id,label,values) => `<label class="filter"><select name="${id}" aria-label="${label}"><option value="">${label}</option>${values.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('')}</select>${icon('chevron')}</label>`;
+// The select remains the form value and fallback. Only expose one control at a time.
+function select(id, label, symbol, all, values) {
+  const choices=['',...values];
+  const caption=v=>v ? esc(titleArea(String(v))) : all;
+  const lead=v=>{
+    if(!v) return icon(symbol);
+    if(id==='area') return `<i style="--dot:${themes.find(([name])=>name===v)[2]}"></i>`;
+    if(id==='venue' && marks[v]) return `<img src="assets/marks/${marks[v][0]}" alt="" width="24" height="20">`;
+    return id==='year' ? '' : icon(symbol);
+  };
+  return `<div class="filter" data-kind="${id}">
+    <select name="${id}" aria-label="${label}">${choices.map(v=>`<option value="${esc(v)}">${caption(v)}</option>`).join('')}</select>
+    ${icon('chevron')}
+    <button class="filter-trigger" type="button" role="combobox" aria-label="${label}" aria-haspopup="listbox" aria-expanded="false" aria-controls="options-${id}" hidden>
+      ${icon(symbol)}<span class="choice-text">${all}</span>${icon('chevron')}
+    </button>
+    <div class="filter-list" data-kind="${id}" role="listbox" id="options-${id}" aria-label="${label}" hidden>
+      ${choices.map((v,i)=>`<div role="option" id="opt-${id}-${i}" aria-selected="${!i}">
+        <span class="choice-mark" aria-hidden="true">${lead(v)}</span><span>${caption(v)}</span>
+        <span class="choice-count" aria-hidden="true"></span>${icon('check')}
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
 page('publications/','Publications','Publications','Search all publications by author, title, research area, venue, or year.',`
 <div class="wrap interior">
   <h1>Publications</h1>
   <form id="filters" role="search" aria-label="Search the archive">
-    <label class="field">${icon('search')}<input type="search" placeholder="Search titles, authors, or topics" aria-label="Search publications" name="q" autocomplete="off"></label>
-    ${select('area','All research areas',themes.map(([area])=>area))}
-    ${select('year','All years',years)}
-    ${select('venue','All venues',unique(papers.map(p=>p.venue)).sort())}
+    <div class="field">${icon('search')}<input type="search" placeholder="Search titles, authors, or topics" aria-label="Search publications" name="q" autocomplete="off"><button type="button" class="clear-query" aria-label="Clear publication search" hidden>${icon('close')}</button></div>
+    ${select('area','Research area','areas','All research areas',themes.map(([area])=>area))}
+    ${select('year','Year','calendar','All years',years)}
+    ${select('venue','Venue','venue','All venues',unique(papers.map(p=>p.venue)).sort())}
   </form>
-  <div class="results-bar"><h2 id="count" aria-live="polite">${papers.length} publications</h2><button class="text-link" id="clear" hidden>Clear filters ${icon('close')}</button></div>
+  <div class="results-bar"><h2 id="count" aria-live="polite">${papers.length} publications</h2><button class="text-link" id="clear" hidden>${icon('reset')}Clear filters</button></div>
   <div id="results">${papers.map(row).join('')}</div>
   <div id="no-results" hidden><h3>No matching publications</h3><p>Try a different keyword or remove a filter.</p></div>
 </div>`);
