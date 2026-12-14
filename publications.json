@@ -1,0 +1,270 @@
+[
+  {
+    "slug": "poster-memory",
+    "title": "Remembered or Forgotten? Measuring Post-Exposure Persistence for Graphic Design Posters",
+    "authors": [
+      "Veeramanohar Avudaiappan",
+      "Ritwik Murali",
+      "Nithiesh P. Natarajan",
+      "Sakthivel Saravanathangam"
+    ],
+    "year": 2026,
+    "venue": "SIGGRAPH Asia Posters",
+    "url": "https://doi.org/10.1145/3829333.3847956",
+    "doi": "10.1145/3829333.3847956",
+    "area": "Human-Computer Interaction",
+    "summary": "What stays in memory after a poster disappears? This study compares recall across posters created by designers, by designers with AI, and by AI alone.",
+    "art": "memory",
+    "headline": "What do we remember about a poster?",
+    "alt": "Overlapping blue profiles of a face fade into a halftone pattern."
+  },
+  {
+    "slug": "design-decision-attribution",
+    "title": "Design Decision Attribution in AI-Generated Graphic Design: A Study Across LLMs, VLMs, and Image Generators",
+    "authors": [
+      "Veeramanohar Avudaiappan",
+      "Sharath S R",
+      "Ritwik Murali"
+    ],
+    "year": 2026,
+    "venue": "SIGGRAPH Asia Posters",
+    "url": "https://doi.org/10.1145/3829333.3847959",
+    "doi": "10.1145/3829333.3847959",
+    "area": "Creative AI",
+    "summary": "The study identifies design choices in AI-generated graphics and compares how different models interpret them. It checks those interpretations against design principles and human judgment.",
+    "art": "decisions",
+    "headline": "Who makes the design decisions in AI-generated graphics?",
+    "alt": "Pleated paper winds through a composition of black, red and yellow shapes."
+  },
+  {
+    "slug": "anti-ai-aesthetic",
+    "title": "To Err is Human? Towards Understanding Visual Properties, Generative Limits, and Designer Perception of the Anti-AI Brand Aesthetic",
+    "authors": [
+      "Veeramanohar Avudaiappan",
+      "Eniyan MK",
+      "Alooysius Vitalian J",
+      "Dilip Parasu",
+      "Ritwik Murali"
+    ],
+    "year": 2026,
+    "venue": "SIGGRAPH Asia Posters",
+    "url": "https://doi.org/10.1145/3829333.3847958",
+    "doi": "10.1145/3829333.3847958",
+    "area": "Creative AI",
+    "summary": "Which visual details make a brand look handmade? The study measures those features, asks designers how they perceive them, and tests whether image models can reproduce them."
+  },
+  {
+    "slug": "creative-agency",
+    "title": "Towards Measuring Creative Agency through Observable Signals in Human–AI Graphic Design",
+    "authors": [
+      "Veeramanohar Avudaiappan",
+      "Ritwik Murali"
+    ],
+    "year": 2026,
+    "venue": "NeurIPS Creative AI",
+    "url": "https://openreview.net/forum?id=COq6Jt9tnG",
+    "doi": "",
+    "area": "Human-Computer Interaction",
+    "summary": "How much control does a designer retain when working with AI? This study looks for observable signs of creative decisions in graphic design.",
+    "art": "agency",
+    "headline": "Measuring creative control when designing with AI",
+    "alt": "A hand made of green points reaches for a crystalline star."
+  },
+  {
+    "slug": "language-models-and-evolution",
+    "title": "Exploring the Inclusion of Large Language Models in Evolving Aesthetic & Complex 3D Abstract Art",
+    "authors": [
+      "Veeramanohar Avudaiappan",
+      "Ritwik Murali"
+    ],
+    "year": 2026,
+    "venue": "GECCO Companion",
+    "url": "https://doi.org/10.1145/3795101.3805312",
+    "doi": "10.1145/3795101.3805312",
+    "area": "Creative AI",
+    "summary": "This study explores how large language models can guide evolutionary algorithms as they generate abstract 3D forms. It considers both visual appeal and structural complexity."
+  },
+  {
+    "slug": "structurededit",
+    "title": "StructuredEdit: Constraint-Aware Graphic Design Editing via Differentiable Parameter Propagation",
+    "authors": [
+      "Veeramanohar Avudaiappan",
+      "Ritwik Murali"
+    ],
+    "year": 2026,
+    "venue": "arXiv preprint",
+    "url": "https://arxiv.org/abs/2607.04612",
+    "doi": "10.48550/arXiv.2607.04612",
+    "area": "Visual Computing",
+    "summary": "StructuredEdit changes design parameters such as type and position. During training, it renders each edit and uses layout errors to teach the model to respect design constraints."
+  },
+  {
+    "slug": "designeval",
+    "title": "DesignEval: A Human-Centered Framework for Aligning Graphic Designs with User Intent through Quantitative and Multimodal Evaluation",
+    "authors": [
+      "Veeramanohar Avudaiappan",
+      "Dilip Parasu",
+      "Ritwik Murali"
+    ],
+    "year": 2025,
+    "venue": "SIGGRAPH Asia Posters",
+    "url": "https://doi.org/10.1145/3757374.3771538",
+    "doi": "10.1145/3757374.3771538",
+    "area": "Creative AI",
+    "summary": "DesignEval compares a graphic design with the goals in a brief. It combines visual and language analysis to explain where the design meets those goals and where it falls short."
+  },
+  {
+    "slug": "textfx",
+    "title": "TextFX: Reconstructing Editable Stylized Typography Through Parametric Text Effect Extraction",
+    "authors": [
+      "Veeramanohar Avudaiappan",
+      "Alooysius Vitalian J",
+      "Ritwik Murali"
+    ],
+    "year": 2025,
+    "venue": "SIGGRAPH Asia Posters",
+    "url": "https://doi.org/10.1145/3757374.3771535",
+    "doi": "10.1145/3757374.3771535",
+    "area": "Visual Computing",
+    "summary": "TextFX recovers the settings behind lettering effects in an image. Designers can then edit the text while keeping its visual style.",
+    "art": "type",
+    "headline": "Turning text effects back into editable type",
+    "alt": "A reflective ribbon curves into an iridescent letterform."
+  },
+  {
+    "slug": "haptix",
+    "title": "HaptiX: A Fusion Framework for Spatiotemporal Cross-Modal Haptic Synthesis on Mobile Devices",
+    "authors": [
+      "Veeramanohar Avudaiappan",
+      "Sakthivel Saravanathangam",
+      "Nithiesh P. Natarajan",
+      "Ritwik Murali"
+    ],
+    "year": 2025,
+    "venue": "SIGGRAPH Asia Posters",
+    "url": "https://doi.org/10.1145/3757374.3771521",
+    "doi": "10.1145/3757374.3771521",
+    "area": "Human-Computer Interaction",
+    "summary": "HaptiX turns events in a video into phone vibrations. It aligns the feedback with when and where the action occurs on screen."
+  },
+  {
+    "slug": "poster-reconstruction",
+    "title": "Reconstructing Graphic Design Posters via Visual Decomposition and Semantic Layer Translation",
+    "authors": [
+      "Veeramanohar Avudaiappan",
+      "Ritwik Murali"
+    ],
+    "year": 2025,
+    "venue": "SIGGRAPH Posters",
+    "url": "https://doi.org/10.1145/3721250.3743040",
+    "doi": "10.1145/3721250.3743040",
+    "area": "Visual Computing",
+    "summary": "A flat poster becomes an editable design when its text and graphics are separated into layers. This work reconstructs those layers and tests how closely they match the original."
+  },
+  {
+    "slug": "multi-objective-evolution",
+    "title": "Exploring Multi-objective Evolution for Aesthetic and Abstract 3D Art",
+    "authors": [
+      "Veeramanohar Avudaiappan",
+      "Ritwik Murali"
+    ],
+    "year": 2025,
+    "venue": "EvoMUSART",
+    "url": "https://doi.org/10.1007/978-3-031-90167-6_18",
+    "doi": "10.1007/978-3-031-90167-6_18",
+    "area": "Creative AI",
+    "summary": "An evolutionary algorithm searches for 3D objects that balance visual appeal with structural complexity. Keeping the two goals separate allows it to explore a wider range of forms."
+  },
+  {
+    "slug": "evolution-and-3d-art",
+    "title": "Exploring Evolution for Aesthetic & Abstract 3D Art",
+    "authors": [
+      "Ritwik Murali",
+      "Veeramanohar Avudaiappan"
+    ],
+    "year": 2024,
+    "venue": "GECCO Companion",
+    "url": "https://doi.org/10.1145/3638530.3654321",
+    "doi": "10.1145/3638530.3654321",
+    "area": "Visual Computing",
+    "summary": "The study tests 11 measures adapted from 2D images and proposes three more for 3D models. Each measure guides the evolution of abstract forms."
+  },
+  {
+    "slug": "student-mental-health",
+    "title": "Unveiling the invisible struggles: Exploring student perspectives on mental health in universities",
+    "authors": [
+      "Ritwik Murali",
+      "Veeramanohar Avudaiappan"
+    ],
+    "year": 2024,
+    "venue": "IEEE Potentials",
+    "url": "https://doi.org/10.1109/MPOT.2024.3486902",
+    "doi": "10.1109/MPOT.2024.3486902",
+    "area": "Human-Computer Interaction",
+    "summary": "Students describe how workload, financial concerns, and social pressure affect university life. The article examines ways universities can offer support earlier."
+  },
+  {
+    "slug": "chatbot-credibility",
+    "title": "Towards Assessing the Credibility of Chatbot Responses for Technical Assessments in Higher Education",
+    "authors": [
+      "Ritwik Murali",
+      "Dhanya M. Dhanalakshmy",
+      "Veeramanohar Avudaiappan",
+      "Gayathri Sivakumar"
+    ],
+    "year": 2024,
+    "venue": "IEEE EDUCON",
+    "url": "https://doi.org/10.1109/EDUCON60312.2024.10578934",
+    "doi": "10.1109/EDUCON60312.2024.10578934",
+    "area": "Applied AI",
+    "summary": "How reliable are chatbot answers to computer science questions? The study compares them with student responses to identify where chatbots can mislead learners."
+  },
+  {
+    "slug": "hashtag-analysis",
+    "title": "Social Network Hashtag Analysis for the 75th Year of India’s Independence",
+    "authors": [
+      "A. Veeramanohar",
+      "A. J. Nishanth",
+      "S. Vishvajit",
+      "G. R. Ramya"
+    ],
+    "year": 2024,
+    "venue": "Advances in Communication and Applications",
+    "url": "https://doi.org/10.1007/978-981-99-7633-1_11",
+    "doi": "10.1007/978-981-99-7633-1_11",
+    "area": "Applied AI",
+    "summary": "The authors map Twitter conversations about 75 years of Indian independence. They identify influential accounts and analyse the sentiment of posts that used the anniversary hashtag."
+  },
+  {
+    "slug": "visual-problem-solving",
+    "title": "Empowering Novice Programmers with Visual Problem Solving tools",
+    "authors": [
+      "Ritwik Murali",
+      "Rajkumar Sukumar",
+      "Mary Sanjana Gali",
+      "Veeramanohar Avudaiappan"
+    ],
+    "year": 2023,
+    "venue": "ACM COMPUTE",
+    "url": "https://doi.org/10.1145/3627217.3627232",
+    "doi": "10.1145/3627217.3627232",
+    "area": "Human-Computer Interaction",
+    "summary": "Flowgramming lets beginners draw and run flowcharts. Students can test the logic of a solution before they learn the syntax of a programming language."
+  },
+  {
+    "slug": "online-judges",
+    "title": "Student Perception of Online Judges in Learning Problem Solving through Introductory Programming",
+    "authors": [
+      "Ritwik Murali",
+      "Akash Ravi",
+      "Kailashnath Nagendran",
+      "Veeramanohar Avudaiappan"
+    ],
+    "year": 2023,
+    "venue": "ACM COMPUTE",
+    "url": "https://doi.org/10.1145/3627217.3627230",
+    "doi": "10.1145/3627217.3627230",
+    "area": "Human-Computer Interaction",
+    "summary": "More than 400 students described their experience with automated code evaluation. The study examines how that feedback relates to confidence and problem solving in introductory courses."
+  }
+]
