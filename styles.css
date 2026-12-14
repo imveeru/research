@@ -118,9 +118,7 @@ footer nav {margin-top:32px;flex-wrap:wrap;gap:20px 36px}
 footer nav .icon,.external .icon {width:16px;height:16px}
 footer nav a:hover,.drop-links a:hover,.short-link:hover,.people a:hover,.area-tag a:hover,.paper h3 a:hover,.external:hover,.text-link:hover,.authors a:hover,.crumb:hover {color:var(--blue)}
 /* Images move independently inside the clipped frame as the page scrolls. */
-@media(prefers-reduced-motion:no-preference) {
-  main .image img {translate:0 var(--pan,0%);scale:1.12}
-}
+main .image img {translate:0 var(--pan,0%);scale:1.12}
 .hero-stage.offscreen :is(.cloud,.artwork,i) {animation-play-state:paused}
 
 /* Publication archive, individual records and conference index */
@@ -275,7 +273,9 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
   .section-heading .pill {font-size:13px;padding-left:0}
 }
 @media(prefers-reduced-motion:reduce) {
-  *,*::before,*::after {transition:none!important;scroll-behavior:auto!important}
-  *,*::before,*::after {animation:none!important}
-  .feature img,.story img {transform:none!important}
+  html:not(.full-motion) {scroll-behavior:auto}
+  html:not(.full-motion) *, html:not(.full-motion) *::before, html:not(.full-motion) *::after {
+    animation:none!important;transition:none!important;scroll-behavior:auto!important;
+  }
+  html:not(.full-motion) main .image img {transform:none!important;scale:none;translate:none}
 }

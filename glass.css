@@ -339,10 +339,10 @@ html:not(.loading) .hero-stage .drawing {animation:appear .35s .22s both}
   .header .circle,.search-toggle {width:36px;height:36px}
 }
 @media(prefers-reduced-motion:reduce) {
-  .loading .preloader {visibility:hidden}
-  .loading :is(.header,.hero-stage) {visibility:visible}
-  .hero-stage :is(.sculpture,.letter,.title-row,.pencil,.flight-path),.story img,.image img {transform:none!important}
-  .pill,.circle,.search-toggle {scale:1!important}
+  html.loading:not(.full-motion) .preloader {visibility:hidden}
+  html.loading:not(.full-motion) :is(.header,.hero-stage) {visibility:visible}
+  html:not(.full-motion) .hero-stage :is(.sculpture,.letter,.title-row,.pencil,.flight-path) {transform:none!important}
+  html:not(.full-motion) :is(.pill,.circle,.search-toggle) {scale:1!important}
 }
 
 .page-sweep {position:fixed;inset:0;z-index:250;width:100%;height:100%;pointer-events:none}

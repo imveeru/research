@@ -140,7 +140,9 @@ ${!path?'<link rel="preload" as="image" href="assets/yaazhi.webp" fetchpriority=
 <body class="${path?'inside':'home'}">
 ${path?'':`<script>
 try {
-  if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const preview = new URLSearchParams(location.search).get('motion') === 'full';
+  if (preview) document.documentElement.classList.add('full-motion');
+  if (!location.hash && (preview || !matchMedia('(prefers-reduced-motion: reduce)').matches)) {
     document.documentElement.classList.add('loading');
     setTimeout(()=>document.documentElement.classList.remove('loading'),1900);
   }

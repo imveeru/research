@@ -2,7 +2,9 @@
 (() => {
   const $ = (selector, root=document) => root.querySelector(selector);
   const $$ = (selector, root=document) => Array.from(root.querySelectorAll(selector));
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  // A direct preview link applies to this page only. Never persist a preference.
+  const preview = document.documentElement.classList.contains('full-motion');
+  const motion = matchMedia(preview ? 'not all' : '(prefers-reduced-motion: reduce)');
   const compact = matchMedia('(max-width: 960px)');
   const header = $('.header');
   const shade = $('.backdrop');
@@ -266,10 +268,8 @@
         const el=entry.target;
         const first=!seen.has(el);
         seen.add(el);
-        if(!entry.isIntersecting) {
-          moving.get(el)?.cancel();
-          continue;
-        }
+        // A rise can cross the observer boundary again. Let that entrance finish.
+        if(!entry.isIntersecting || moving.has(el)) continue;
         if(first && entry.boundingClientRect.top < innerHeight*.80) continue;
         if(el.contains(document.activeElement) || el.matches(':target')) continue;
         const card=el.matches('.feature,.story');
@@ -408,6 +408,9 @@
     if(motion.matches) {
       // Keep the automatic colour cue while avoiding travel or repeated motion.
       wave();
+      $$('.cloud, .sketch').forEach((el,i)=>el.animate?.(
+        [{opacity:.18}, {opacity:1}], {duration:660,delay:90*i,fill:'backwards',easing:'ease-out'}
+      ));
       return;
     }
     sweep();
