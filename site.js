@@ -115,7 +115,8 @@
   const filters = $('#filters');
   if(filters) {
     const controls=['q','area','year','venue'].map(key=>filters.elements.namedItem(key));
-    const rows=$$('.paper').map(row=>({row, index:normalize([row.dataset.area,row.dataset.year,row.dataset.venue,$('h3',row).textContent,$('.byline',row).textContent,$('p',row).textContent,$('.external',row).href].join(' '))}));
+    const rows=$$('.paper').map(row=>({row, index:normalize([row.dataset.area,row.dataset.year,row.dataset.venue,row.dataset.doi,$('h3',row).textContent,$('.byline',row).textContent,$('p',row).textContent,$('.external',row).href].join(' '))}));
+    const jumps=$$('.skip, .to-top');
     function filter(write=true) {
       const [q,area,year,venue]=controls.map(input=>input.value.trim());
       let count=0;
@@ -134,6 +135,12 @@
           else url.searchParams.delete(input.name);
         }
         history.replaceState(null,'',url);
+      }
+      // The document base is the site root. Keep archive jumps on this filtered page.
+      for(const link of jumps) {
+        const dest=new URL(link.href);
+        dest.search=location.search;
+        link.href=dest.href;
       }
     }
     function restore() {
