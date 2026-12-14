@@ -35,9 +35,10 @@ body {
 .bar {padding:0 16px 0 26px;gap:clamp(20px,4vw,74px)}
 .bar nav {gap:clamp(2px,.65vw,12px)}
 .bar nav>*:hover,.bar [aria-expanded="true"],.bar [aria-current] {background:#1069550c;color:#075f55}
-.drop,#mobile-menu {top:calc(100% + 10px);border-radius:32px;background-color:#fafffde8}
+.drop,#mobile-menu {top:calc(100% + 10px);border-radius:32px;background-color:#fafffdec}
 .menu-inner {width:93%}
 .backdrop,dialog::backdrop {background:#173a322e}
+.backdrop {-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 dialog {inset:3vh auto auto 50%;translate:-50% 0;width:min(95vw,1120px);border-radius:34px;overscroll-behavior:contain}
 dialog form {width:90%;padding-block:20px 42px}
 dialog h3 {line-height:1.4}
@@ -112,7 +113,7 @@ html:not(.loading) .hero-art {animation:materialise 1.15s .1s var(--ease) both}
 }
 .hero-copy {position:relative;z-index:1}
 .hero h1 {
-  font-size:8.95cqw;font-weight:420;line-height:1.008;letter-spacing:-.04em;
+  font-size:8.95cqw;font-weight:420;line-height:1.008;letter-spacing:-.019em;word-spacing:.025em;
   margin-left:-.045em;
   transform:translateY(var(--drift,0px));transition:transform .5s ease-out;
 }
@@ -141,6 +142,23 @@ html:not(.loading) .hero-art {animation:materialise 1.15s .1s var(--ease) both}
 .sculpture {position:relative;width:80%;transform:translate3d(var(--sx,0),var(--sy,0),0) rotate(var(--turn,0deg));transition:transform .62s ease-out}
 .artwork {position:relative;aspect-ratio:1;animation:suspend 7s -1.5s ease-in-out infinite}
 .artwork img {width:100%;user-select:none;-webkit-user-drag:none;filter:drop-shadow(1px 18px 16px #154d3921)}
+/* A travelling reflection is clipped to the outline of the glass. */
+@supports (mask-image:linear-gradient(black,black)) or (-webkit-mask-image:linear-gradient(black,black)) {
+  .artwork::after {
+    content:"";position:absolute;inset:0;pointer-events:none;
+    -webkit-mask:url("assets/yaazhi.webp") center/contain no-repeat;
+    mask:url("assets/yaazhi.webp") center/contain no-repeat;
+    background:linear-gradient(112deg,transparent 40%,#ddfffa1a 46%,#fffff965 49%,#fff2 51%,transparent 58%);
+    background-size:400% 100%;background-position:100% 0;
+  }
+  html:not(.loading) .artwork::after {animation:reflection 1.8s .5s ease-out both}
+  @media(hover:hover) {
+    html:not(.loading) .sculpture:not(.zoomed) .artwork:hover::after {animation:highlight 1.25s ease-in-out both}
+  }
+  .zoomed .artwork::after {visibility:hidden}
+}
+@keyframes reflection {to{background-position:0% 0}}
+@keyframes highlight {from{background-position:0% 0}to{background-position:100% 0}}
 .sculpture::before {
   content:"";position:absolute;inset:auto 8% -3%;height:6%;z-index:-1;
   background:radial-gradient(ellipse,#1b513d35,transparent 67%);
@@ -173,7 +191,7 @@ html:not(.loading) .hero-art {animation:materialise 1.15s .1s var(--ease) both}
   content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 14px #ffffffbf;
   background:linear-gradient(145deg,#fff7,transparent 36%,transparent 72%,#fff5)
 }
-.zoomed .artwork {cursor:crosshair;animation-play-state:paused}
+.zoomed .artwork {cursor:crosshair;animation-play-state:paused;touch-action:none}
 .zoomed .loupe {display:block;animation:gem .3s var(--flow)}
 
 /* Venue identities and editorial pages */
@@ -182,7 +200,8 @@ html:not(.loading) .hero-art {animation:materialise 1.15s .1s var(--ease) both}
 .mark.nmit {background:#12294d;border-radius:6px;padding:3px}
 .mark.educon {width:80px;height:26px}
 .mark.evostar {border-radius:5px}
-.mark.neurips {width:34px;height:32px}
+.mark.neurips {width:35px;height:29px}
+.feature .meta {min-height:29px}
 .venue-group h3 {gap:16px}
 .venue-group .mark {width:42px;height:42px}
 .venue-group .mark.educon {width:112px;height:34px}

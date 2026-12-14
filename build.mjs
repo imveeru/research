@@ -1,8 +1,16 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 process.chdir(dirname(fileURLToPath(import.meta.url)));
+const version = name => createHash('sha256').update(readFileSync(name)).digest('hex').slice(0,10);
+const resources = ['styles.css', 'glass.css', 'site.js'];
+const staticFiles = Object.fromEntries(resources.map(name=>[name, name+'?v='+version(name)]));
+const imageUrl = key => {
+  const file = 'assets/'+key+'.webp';
+  return staticFiles[file] ??= file+'?v='+version(file);
+};
 const papers = JSON.parse(readFileSync('publications.json','utf8'));
 const brand = "Veera's Research";
 const essays = JSON.parse(readFileSync('blog.json','utf8'));
@@ -34,7 +42,7 @@ function mark(venueName) {
   const mark = marks[venueName];
   if(!mark) return '';
   const [file,label] = mark;
-  return `<img class="mark ${file.split('.')[0]}" src="assets/marks/${file}" width="28" height="28" alt="" title="${esc(label)}">`;
+  return `<img class="mark ${file.split('.')[0]}" src="assets/marks/${file}" width="28" height="28" alt="" aria-hidden="true" title="${esc(label)}">`;
 }
 const venue = p => `${mark(p.venue)}<span>${esc(p.venue)} ${p.year}</span>`;
 const type = p => p.venue === 'arXiv preprint' ? 'Preprint' : p.venue === 'IEEE Potentials' ? 'Journal article' : p.venue.includes('Posters') || p.venue === 'NeurIPS Creative AI' ? 'Poster' : 'Conference paper';
@@ -118,7 +126,7 @@ function page(path, current, title, description, content, meta='') {
 <meta property="og:url" content="${url}">
 <meta property="og:site_name" content="${esc(brand)}">
 <meta property="og:type" content="${blogPost || paper ? 'article' : 'website'}">
-<meta property="og:image" content="https://veeramanohar.in/research/assets/${preview}.webp">
+<meta property="og:image" content="https://veeramanohar.in/research/${imageUrl(preview)}">
 <meta property="og:image:alt" content="${esc(previewAlt)}">
 <meta name="twitter:card" content="${preview==='yaazhi'?'summary':'summary_large_image'}">
 <meta property="og:description" content="${esc(description)}">
@@ -126,9 +134,9 @@ ${meta}
 <link rel="icon" type="image/svg+xml" href="assets/veera.svg">
 ${!path?'<link rel="preload" as="image" href="assets/yaazhi.webp" fetchpriority="high">':''}
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/google-sans-flex.woff2">
-<link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="glass.css">
-<script src="site.js" defer></script>
+<link rel="stylesheet" href="${staticFiles['styles.css']}">
+<link rel="stylesheet" href="${staticFiles['glass.css']}">
+<script src="${staticFiles['site.js']}" defer></script>
 </head>
 <body class="${path?'inside':'home'}">
 ${path?'':`<script>
@@ -169,12 +177,12 @@ const hero = `<section class="hero" aria-label="Our mission">
   </div>
 </section>`;
 const dateOf = item => `<time datetime="${item.date}">${new Intl.DateTimeFormat('en-AU',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(item.date))}</time>`;
-const cover = item => `<div class="image"><img src="assets/${item.image}.webp" alt="${esc(item.alt)}" width="768" height="512" loading="lazy"></div>`;
+const cover = item => `<div class="image"><img src="${imageUrl(item.image)}" alt="${esc(item.alt)}" width="768" height="512" loading="lazy"></div>`;
 const story = item => `<a href="blog/${item.slug}/" class="story reveal">${cover(item)}
   <div class="story-text"><div class="meta">${dateOf(item)}</div><h3>${esc(item.title)} ${icon('right')}</h3><p>${esc(item.summary)}</p></div>
 </a>`;
 const feature = p => `<a class="feature reveal" href="${profileURL(p)}">
-  <div class="image"><img src="assets/${p.art}.webp" alt="${p.alt}" width="768" height="512"></div>
+  <div class="image"><img src="${imageUrl(p.art)}" alt="${p.alt}" width="768" height="512"></div>
   <div class="meta">${venue(p)}</div><h3>${esc(p.headline)} ${icon('right')}</h3>
 </a>`;
 const areaRows = themes.map(([area,desc,color])=>`<details class="topic reveal" name="areas">
@@ -195,7 +203,7 @@ ${hero}
   <div class="essay-grid">${essays.slice(0,2).map(story).join('')}</div>
 </section>
 <section class="wrap spotlight block reveal">
-  <a class="image" href="publications/textfx/" aria-label="Read about TextFX"><img src="assets/type.webp" alt="A curve of amber glass shaped like a letter." width="768" height="512" loading="lazy"></a>
+  <a class="image" href="publications/textfx/" aria-label="Read about TextFX"><img src="${imageUrl('type')}" alt="A curve of amber glass shaped like a letter." width="768" height="512" loading="lazy"></a>
   <div><p class="meta">${venue(papers.find(p=>p.slug==='textfx'))}</p><h2>How can we edit text inside an image?</h2><p>A designer needs to change the date on a poster. The lettering is part of the image. TextFX recovers its effects so the designer can edit the words and keep the style.</p>${pill('publications/textfx/','Explore TextFX',true)}</div>
 </section>`);
 
@@ -272,7 +280,7 @@ page('about/','About',`About ${brand}`,'How can we make creative tools that give
 <div class="wrap interior about">
   <h1>About ${brand}</h1>
   <div class="split mission">
-    <div class="image"><img src="assets/agency.webp" alt="A glass lotus meets a fingertip." width="768" height="512"></div>
+    <div class="image"><img src="${imageUrl('agency')}" alt="A glass lotus meets a fingertip." width="768" height="512"></div>
     <div><h2>The person with the idea should get to shape the result.</h2>
     <p>People often know what feels right before they can explain why. An image, a sketch, or a small change can say more about an idea than a long prompt.</p>
     <p>We study how AI can make it easier to express an idea, compare possibilities, and change one detail without losing the rest. The goal is for people to own the finished work and recognise their decisions in it.</p>
@@ -309,7 +317,7 @@ for (const p of papers) {
       <div class="summary split">
         <h2>Overview</h2><div><p>${esc(p.summary)}</p>
         <div class="area-tag">${areaLink(themes.find(([area])=>area===p.area))}</div>
-        ${p.art?`<div class="image"><img src="assets/${p.art}.webp" alt="${p.alt}" width="768" height="512"></div>`:''}</div>
+        ${p.art?`<div class="image"><img src="${imageUrl(p.art)}" alt="${p.alt}" width="768" height="512"></div>`:''}</div>
       </div>
     </article>
     <section class="split related"><h2>Related research</h2><div>${related.map(shortLink).join('')}</div></section>
