@@ -364,27 +364,38 @@
   title.addEventListener('pointerleave',()=>{pointer=null;update()});
 
   const stroke=$('.sketch path'), pencil=$('.pencil');
-  let drawing=[],ripple=[],countdown;
+  let drawing=0,ripple=[],countdown;
+  function finishDrawing() {
+    if(!drawing) return;
+    cancelAnimationFrame(drawing);
+    drawing=0;
+    stroke.style.strokeDasharray='';
+    stroke.style.strokeDashoffset='';
+    pencil.style.transform='';
+  }
   function draw() {
-    drawing.forEach(anim=>anim.cancel());
-    if(!pencil.animate || motion.matches) return;
-    // Both animations use the same normalized SVG length. Only transform
-    // the pencil positions to screen pixels, so resizing preserves the tip.
+    finishDrawing();
+    if(motion.matches) return;
     const matrix=stroke.getScreenCTM();
     if(!matrix) return;
     const length=stroke.getTotalLength();
     const at=t=>stroke.getPointAtLength(t*length).matrixTransform(matrix);
     const end=at(1);
-    const frames=Array.from({length:121},(_,i)=>{
-      const t=i/120;
+    const start=performance.now()+180;
+    stroke.style.strokeDasharray='1 1';
+    // Update ink and nib in the same frame. Two separate animation clocks
+    // can drift when the browser composites the pencil on a different layer.
+    function trace(now) {
+      const u=Math.max(0,(now-start)/1910);
+      if(u>=1) {finishDrawing();return}
+      const t=u*u*(3-2*u);
       const pos=at(t);
       const tilt=Math.max(0,1-(pos.x/end.x)**6)*25+Math.sin(4*Math.PI*t)*3;
-      return {transform:`translate(${pos.x-end.x}px,${pos.y-end.y}px) rotate(${tilt}deg)`};
-    });
-    const timing={duration:1910,delay:180,easing:'cubic-bezier(.32,0,.32,1)',fill:'backwards'};
-    drawing=[pencil.animate(frames,timing),stroke.animate([
-      {strokeDasharray:'1 1',strokeDashoffset:1},{strokeDasharray:'1 1',strokeDashoffset:0}
-    ],timing)];
+      stroke.style.strokeDashoffset=String(1-t);
+      pencil.style.transform=`translate(${pos.x-end.x}px,${pos.y-end.y}px) rotate(${tilt}deg)`;
+      drawing=requestAnimationFrame(trace);
+    }
+    trace(start);
   }
   let visible=true;
   function wave() {
@@ -419,7 +430,8 @@
   }
   function clearEffects() {
     clearTimeout(countdown);
-    [...drawing,...ripple].forEach(anim=>anim.cancel());
+    finishDrawing();
+    ripple.forEach(anim=>anim.cancel());
     pointer=null; centers=[]; x=y=0;
     for(const l of letters) {
       l.classList.remove('lit');
@@ -429,7 +441,7 @@
   }
   motion.addEventListener('change',()=>{clearEffects();scheduleWave()});
   document.addEventListener('visibilitychange',scheduleWave);
-  window.addEventListener('resize',()=>{drawing.forEach(anim=>anim.cancel())},{passive:true});
+  window.addEventListener('resize',finishDrawing,{passive:true});
   if('IntersectionObserver' in window) {
     let leftHero=false;
     new IntersectionObserver(([entry])=>{
