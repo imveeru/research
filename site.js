@@ -354,7 +354,11 @@
   const root=document.documentElement;
   const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   // Glimm decorates the incoming document. Navigation never waits for a shader.
-  const palette=['#4285F4','#EA4335','#FBBC05','#34A853'];
+  // Keep the channels in phase so the sweep stays between steel and ice blue.
+  const sweepPalette={
+    a:[.43,.61,.85], b:[.25,.21,.15],
+    c:[.8,.8,.8], d:[.6,.6,.6]
+  };
   let glimm, stopSweep=()=>{};
   function loadSweep() {
     return glimm??=import('https://cdn.jsdelivr.net/npm/glimm@0.5.0/+esm').catch(()=>null);
@@ -381,9 +385,9 @@
     timeout=setTimeout(finish,1650);
     try {
       if(!api) throw Error('Use CSS sweep');
-      controller=api.createShader({canvas, palette, direction:'ltr',bandTight:12});
+      controller=api.createShader({canvas,palette:sweepPalette,direction:'ltr',bandTight:12});
       if(!controller) throw Error('WebGL unavailable');
-      effect=api.playSweep(controller,{palette,sweepMs:940,outroMs:170,
+      effect=api.playSweep(controller,{palette:sweepPalette,sweepMs:940,outroMs:170,
         peakAlpha:.63,brightness:.97, waveAmount:.075,easing:'easeInOutCubic',
         onComplete:finish});
       canvas.dataset.effect='glimm';
@@ -506,7 +510,8 @@
     update();
   });
   stage.addEventListener('pointerleave',()=>{x=0;y=0;update()});
-  letters.forEach((letter,i)=>letter.style.setProperty('--tint',palette[Math.floor(i/3)%palette.length]));
+  const letterColors=['#4285F4','#EA4335','#FBBC05','#34A853'];
+  letters.forEach((letter,i)=>letter.style.setProperty('--tint',letterColors[Math.floor(i/3)%letterColors.length]));
   title.addEventListener('pointermove',e=>{
     if(e.pointerType!=='mouse'||reducedMotion) return;
     if(!centers.length) {
@@ -560,7 +565,7 @@
     if(!visible || document.hidden || !title.animate || pointer || dialog.open || openMenu()) return;
     ripple.forEach(anim=>anim.cancel());
     ripple=letters.map((letter,i)=>{
-      const peak={color:palette[i%4],offset:.4};
+      const peak={color:letterColors[i%letterColors.length],offset:.4};
       if(!reducedMotion) peak.transform='translateY(-.15em) scale(1.075)';
       return letter.animate([{},peak,{}],{
         duration:reducedMotion?530:720,easing:'ease-in-out',delay:i*(reducedMotion?22:44)
