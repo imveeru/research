@@ -11,7 +11,7 @@
 
 ## Illustrations
 
-The [entry on the Yali](https://imp-art.org/articles/yali/) provides background on the Yaazhi (யாளி), a guardian in Tamil temple sculpture. The site reimagines it in teal and amber glass. OpenAI image generation produced the Yaazhi and the editorial illustrations. The images illustrate ideas from the research and blog.
+The [entry on the Yali](https://imp-art.org/articles/yali/) provides background on the Yaazhi (யாளி), a guardian in Tamil temple sculpture. The site reimagines it in teal and amber glass. OpenAI image generation produced the Yaazhi, the pencil and the editorial illustrations. The images illustrate ideas from the research and blog.
 
 ## Venue marks
 

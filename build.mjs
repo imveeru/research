@@ -16,10 +16,10 @@ const brand = "Veera's Research";
 const essays = JSON.parse(readFileSync('blog.json','utf8'));
 const scholar = 'https://scholar.google.com/citations?user=_0sNZaMAAAAJ&amp;hl=en';
 const themes = [
-  ['Creative AI', 'We compare a design brief with the result an AI model produces. Which choices about layout and style came from the person, and which did the model supply?', '#138678'],
-  ['Visual Computing', 'We recover the layers, lettering, and effects in a flat image so that people can change one detail and keep the rest of their design intact.', '#d56b48'],
-  ['Human-Computer Interaction', 'We ask people what they remember after seeing a poster and which decisions felt like their own when they made one with AI.', '#8661b8'],
-  ['Applied AI', 'We test how well chatbots answer technical questions and use network analysis to study how ideas spread online.', '#d39331']
+  ['Creative AI', 'We compare a design brief with the result an AI model produces. Which choices about layout and style came from the person, and which did the model supply?', '#4285F4'],
+  ['Visual Computing', 'We recover the layers, lettering, and effects in a flat image so that people can change one detail and keep the rest of their design intact.', '#EA4335'],
+  ['Human-Computer Interaction', 'We ask people what they remember after seeing a poster and which decisions felt like their own when they made one with AI.', '#34A853'],
+  ['Applied AI', 'We test how well chatbots answer technical questions and use network analysis to study how ideas spread online.', '#FBBC05']
 ];
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const unique = values => [...new Set(values)];
@@ -52,7 +52,7 @@ for (const p of papers) {
 }
 
 const glyphs = {
-  down:'M12 4v16m-7-7 7 7 7-7', lens:'M16.5 16.5 21 21M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM7 10.5h7m-3.5-3.5v7',
+  replay:'M3 10a9 9 0 1 1 1.7 7M3 4v6h6', pause:'M8 5v14M16 5v14', play:'M6 4l13 8-13 8Z', lens:'M16.5 16.5 21 21M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM7 10.5h7m-3.5-3.5v7',
   right:'M4 12h16m-7-7 7 7-7 7', up:'M12 20V4m-7 7 7-7 7 7', out:'M5.5 18.5l13-13M7 5.5h11.5V17',
   chevron:'m6.5 9 5.5 5.5L17.5 9', close:'M5 5l14 14M19 5 5 19', menu:'M3 6h18M3 12h18M3 18h18',
   search:'M16.5 16.5 21 21M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z',
@@ -60,7 +60,7 @@ const glyphs = {
   check:'m4 13 5 5L20 6', back:'M20 12H4m7 7-7-7 7-7'
 };
 const icon = name => `<svg aria-hidden="true" class="icon ${name}" viewBox="0 0 24 24"><path d="${glyphs[name]}"/></svg>`;
-const logo = `<a class="wordmark" href="./" aria-label="${brand} home"><img src="assets/veera.svg" width="32" height="32" alt="">${brand}</a>`;
+const logo = `<a class="wordmark" href="./" aria-label="${brand} home"><img src="assets/forma.svg" width="32" height="32" alt="">${brand}</a>`;
 const pill = (href, text, dark=false, symbol='right') => `<a href="${href}" class="pill ${dark?'dark':''}">${text} ${icon(symbol)}</a>`;
 const areaLink = ([area,,color]) => `<a href="${query('area',area)}"><i style="--dot:${color}"></i>${titleArea(area)} ${icon('right')}</a>`;
 const navItems = [['Publications','publications/'],['Conferences','conferences/'],['Blog','blog/'],['About','about/']];
@@ -110,7 +110,7 @@ function page(path, current, title, description, content, meta='') {
   const blogPost = essays.find(entry=>path==='blog/'+entry.slug+'/');
   const paper = papers.find(entry=>path===profileURL(entry));
   const preview = blogPost?.image || paper?.art || 'yaazhi';
-  const previewAlt = blogPost?.alt || (paper?.art && paper.alt) || 'A teal and amber glass Yaazhi, the emblem of '+brand+'.';
+  const previewAlt = blogPost?.alt || (paper?.art && paper.alt) || 'Glass Yaazhi from '+brand+'.';
 
   const html = `<!doctype html>
 <html lang="en" id="top">
@@ -120,7 +120,7 @@ function page(path, current, title, description, content, meta='') {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}${title.endsWith(brand)?'':' | '+brand}</title>
 <meta name="description" content="${esc(description)}">
-<meta name="theme-color" content="#fbfaf6">
+<meta name="theme-color" content="#f2f7fe">
 <meta property="og:title" content="${esc(title)}">
 <link rel="canonical" href="${url}">
 <meta property="og:url" content="${url}">
@@ -131,7 +131,7 @@ function page(path, current, title, description, content, meta='') {
 <meta name="twitter:card" content="${preview==='yaazhi'?'summary':'summary_large_image'}">
 <meta property="og:description" content="${esc(description)}">
 ${meta}
-<link rel="icon" type="image/svg+xml" href="assets/veera.svg">
+<link rel="icon" type="image/svg+xml" href="assets/forma.svg">
 ${!path?'<link rel="preload" as="image" href="assets/yaazhi.webp" fetchpriority="high">':''}
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/google-sans-flex.woff2">
 <link rel="stylesheet" href="${staticFiles['styles.css']}">
@@ -141,14 +141,13 @@ ${!path?'<link rel="preload" as="image" href="assets/yaazhi.webp" fetchpriority=
 <body class="${path?'inside':'home'}">
 ${path?'':`<script>
 try {
-  if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('veera:intro')) {
-    sessionStorage.setItem('veera:intro','seen');
+  if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.classList.add('loading');
     setTimeout(()=>document.documentElement.classList.remove('loading'),1900);
   }
 } catch {}
 </script>
-<div class="preloader" aria-hidden="true"><div class="loading-gem"><img src="assets/veera.svg" alt="" width="52" height="52"></div></div>`}
+<div class="preloader" aria-hidden="true"><div class="loading-gem"><img src="assets/forma.svg" alt="" width="52" height="52"></div></div>`}
 ${header(current).replace('href="#main"',`href="${self}#main"`)}
 <main id="main">${content}</main>
 ${footer().replace('href="#top"',`href="${self}#top"`)}
@@ -161,18 +160,32 @@ const glyphsFor = (str,offset=0) => [...str].map((letter,i)=>letter===' '?' ':`<
 const hero = `<section class="hero" aria-label="Our mission">
   <div class="hero-stage wrap">
     <div class="hero-copy">
-      <h1 aria-label="Imagine it. Make it yours."><span class="title-row" aria-hidden="true">${glyphsFor('Imagine it.')}</span> <span class="title-row" aria-hidden="true">${glyphsFor('Make it ',11)}<span class="yours">${glyphsFor('yours.',19)}</span></span></h1>
-      <p>We study how AI can help people bring their ideas to life, shape every detail and own what they create.</p>
-      <a class="pill dark explore" href="./#featured">Explore research ${icon('down')}</a>
+      <h1 aria-label="Imagine it. Make it yours."><span class="title-row line-one" aria-hidden="true">${glyphsFor('Imagine it.')}</span> <span class="title-row line-two" aria-hidden="true">${glyphsFor('Make it ',11)}<span class="yours">${glyphsFor('yours.',19)}</span></span></h1>
+      <p>We study how AI can help people bring ideas to life and own what they create.</p>
     </div>
     <div class="hero-art">
-      <div class="aura" aria-hidden="true"></div>
-      <div class="drops" aria-hidden="true"><span></span><span></span><span></span></div>
+      <i class="blue-dot" aria-hidden="true"></i>
       <div class="sculpture">
-        <div class="artwork"><img src="assets/yaazhi.webp" alt="A Yaazhi with a lion’s body and a curled elephant trunk, reimagined in teal and amber glass." fetchpriority="high" width="1080" height="1080">
+        <div class="artwork"><img src="assets/yaazhi.webp" alt="A Yaazhi with a lion’s body and a curled elephant trunk, reimagined in glass." fetchpriority="high" width="1080" height="1080">
         <div class="loupe" aria-hidden="true"></div></div>
         <button class="magnify circle" type="button" aria-label="Magnify the Yaazhi" aria-pressed="false" title="Magnify the Yaazhi">${icon('lens')}${icon('close')}</button>
       </div>
+    </div>
+    <svg class="flight-path" aria-hidden="true" viewBox="0 0 425 185" fill="none">
+      <path pathLength="1" d="M430 155C325 158 225 93 244 38C257 1 301 21 287 59C267 112 124 28 13 98"/>
+      <path pathLength="1" d="M19 80Q15 91 11 100L32 103"/>
+    </svg>
+    <div class="drawing" aria-hidden="true">
+      <svg class="sketch" viewBox="0 0 200 90" fill="none">
+        <path pathLength="1" d="M3 78C44 49 111 32 112 54C114 81 51 79 71 55C94 28 148 53 197 7"/>
+      </svg>
+      <i class="gold-dot"></i>
+      <img class="pencil" src="${imageUrl('pencil')}" alt="" width="1672" height="941" fetchpriority="high">
+    </div>
+
+    <div class="motion-controls" role="group" aria-label="Animation controls" hidden>
+      <button type="button" class="replay-motion" aria-label="Replay animation" title="Replay animation">${icon('replay')}<span>Replay</span></button>
+      <button type="button" class="pause-motion" aria-label="Pause animation" title="Pause animation">${icon('pause')}${icon('play')}</button>
     </div>
   </div>
 </section>`;
@@ -201,10 +214,6 @@ ${hero}
 <section class="wrap block latest">
   <div class="section-heading"><h2>From the blog</h2>${pill('blog/','All articles')}</div>
   <div class="essay-grid">${essays.slice(0,2).map(story).join('')}</div>
-</section>
-<section class="wrap spotlight block reveal">
-  <a class="image" href="publications/textfx/" aria-label="Read about TextFX"><img src="${imageUrl('type')}" alt="A curve of amber glass shaped like a letter." width="768" height="512" loading="lazy"></a>
-  <div><p class="meta">${venue(papers.find(p=>p.slug==='textfx'))}</p><h2>How can we edit text inside an image?</h2><p>A designer needs to change the date on a poster. The lettering is part of the image. TextFX recovers its effects so the designer can edit the words and keep the style.</p>${pill('publications/textfx/','Explore TextFX',true)}</div>
 </section>`);
 
 
@@ -286,9 +295,6 @@ page('about/','About',`About ${brand}`,'How can we make creative tools that give
     <p>We study how AI can make it easier to express an idea, compare possibilities, and change one detail without losing the rest. The goal is for people to own the finished work and recognise their decisions in it.</p>
     ${pill('./#areas','Explore research areas',true)}</div>
   </div>
-  <section class="split block about-art"><img width="1080" height="1080" loading="lazy" src="assets/yaazhi.webp" alt="The glass Yaazhi shown on the home page."><div><h2>Why a Yaazhi?</h2>
-    <p>The Yaazhi (யாளி) is a guardian in Tamil temple sculpture. In this interpretation, a lion’s body meets an elephant’s curling trunk. The form is familiar, but the light passes through it like glass.</p>
-    <p>It started with a creative choice. Keep the silhouette of a sculpted guardian and imagine it in another material. That is the kind of control we want people to have when they create with AI.</p></div></section>
   <section class="split credits block"><h2>People behind the work</h2><div>
     <p>${brand} brings together the work of Veeramanohar Avudaiappan and collaborators across creative AI, human-computer interaction, and visual computing.</p>
     ${pill(scholar,'Google Scholar',false,'out')}

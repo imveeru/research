@@ -190,11 +190,60 @@
   const stage=$('.hero-stage');
   const root=document.documentElement;
   const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  // Glimm decorates the incoming document. Navigation never waits for a shader.
+  const palette=['#4285F4','#EA4335','#FBBC05','#34A853'];
+  let glimm, stopSweep=()=>{};
+  function loadSweep() {
+    return glimm??=import('https://cdn.jsdelivr.net/npm/glimm@0.5.0/dist/index.js').catch(()=>null);
+  }
+  async function sweep() {
+    if (motion.matches || document.hidden) return;
+    stopSweep();
+    let done=false, canvas, controller, effect, timeout;
+    stopSweep=()=>{
+      if(done) return;
+      done=true;
+      clearTimeout(timeout);
+      canvas?.remove();
+      effect?.cancel?.();
+      controller?.destroy?.();
+    };
+    const finish=stopSweep;
+    const api=await Promise.race([loadSweep(), delay(480)]);
+    if(done || motion.matches || document.hidden) return;
+    canvas=document.createElement('canvas');
+    canvas.className='page-sweep';
+    canvas.setAttribute('aria-hidden','true');
+    document.body.appendChild(canvas);
+    timeout=setTimeout(finish,1650);
+    try {
+      if(!api) throw Error('Use CSS sweep');
+      controller=api.createShader({canvas, palette, direction:'ltr',bandTight:12});
+      if(!controller) throw Error('WebGL unavailable');
+      effect=api.playSweep(controller,{palette,sweepMs:940,outroMs:170,
+        peakAlpha:.63,brightness:.97, waveAmount:.075,easing:'easeInOutCubic',
+        onComplete:finish});
+      canvas.dataset.effect='glimm';
+    } catch {
+      canvas.classList.add('fallback');
+      canvas.addEventListener('animationend',finish,{once:true});
+    }
+  }
+  window.addEventListener('pagehide',()=>stopSweep());
+  motion.addEventListener('change',()=>{if(motion.matches) stopSweep()});
+  const from=document.referrer && new URL(document.referrer);
+  const entry=performance.getEntriesByType('navigation')[0];
+  const arrival=from && from.origin===location.origin && from.pathname!==location.pathname
+    && !location.hash && !location.search && entry?.type==='navigate';
+  if(!motion.matches && !location.hash) {
+    if(stage) loadSweep();
+    else if(arrival && (document.querySelector('.interior') || document.querySelector('.blog-post'))) sweep();
+  }
   if(stage && root.classList.contains('loading')) {
     const y=$('.artwork img');
     const finish=()=>root.classList.remove('loading');
-    const assets=Promise.allSettled([document.fonts?.ready,y.decode?.(),delay(650)]);
-    Promise.race([assets,delay(1350)]).then(finish);
+    const assets=Promise.allSettled([document.fonts?.ready,y.decode?.(),delay(510)]);
+    Promise.race([assets,delay(1150)]).then(finish);
     window.addEventListener('keydown',finish,{once:true});
     window.addEventListener('pointerdown',finish,{once:true});
     window.addEventListener('scroll',finish,{once:true,passive:true});
@@ -212,24 +261,24 @@
   const zoomed=()=>zoom?.getAttribute('aria-pressed')==='true';
   const title=$('.hero-copy h1');
   const letters=$$('.letter');
-  const palette=['#118071','#a85932','#8361b5','#c67720'];
+  let paused=false;
   let pointer, centers=[];
   function paint() {
     frame=0;
     header.classList.toggle('raised',scrollY>4);
-    if(!stage||motion.matches) return;
+    if(!stage||motion.matches||paused) return;
     const travel=Math.min(1,scrollY/stage.offsetHeight);
     const still=zoomed();
-    stage.style.setProperty('--sx',(still?0:x*21)+'px');
-    stage.style.setProperty('--sy',(still?0:y*19-travel*42)+'px');
+    stage.style.setProperty('--sx',(still?0:x*16)+'px');
+    stage.style.setProperty('--sy',(still?0:y*14-travel*19)+'px');
     stage.style.setProperty('--turn',(still?0:x*3.2-travel*5)+'deg');
-    stage.style.setProperty('--drift',travel*22+'px');
+    stage.style.setProperty('--drift',travel*10+'px');
     if(!centers.length) return;
     const r=title.getBoundingClientRect();
     for(let i=0;i<letters.length;i++) {
       const letter=letters[i],center=centers[i];
       const distance=pointer ? Math.hypot(center.x+r.left-pointer.x,center.y+r.top-pointer.y) : Infinity;
-      const power=Math.max(0,1-distance/(r.height*.58))**1.5;
+      const power=Math.max(0,1-distance/(Math.max(48,center.h*.83)))**1.5;
       letter.classList.toggle('lit',power>.48);
       letter.style.setProperty('--lift',(-.14*power)+'em');
       letter.style.setProperty('--stretch',1+.12*power);
@@ -240,7 +289,7 @@
   window.addEventListener('resize',update,{passive:true});
   if(stage) {
     stage.addEventListener('pointermove',e=>{
-      if(e.pointerType!=='mouse' || motion.matches) return;
+      if(paused || e.pointerType!=='mouse' || motion.matches) return;
       const r=stage.getBoundingClientRect();
       x=(e.clientX-r.left)/r.width-.5;
       y=(e.clientY-r.top)/r.height-.5;
@@ -249,12 +298,12 @@
     stage.addEventListener('pointerleave',()=>{x=0;y=0;update()});
     letters.forEach((letter,i)=>letter.style.setProperty('--tint',palette[Math.floor(i/3)%palette.length]));
     title.addEventListener('pointermove',e=>{
-      if(e.pointerType!=='mouse'||motion.matches) return;
+      if(paused || e.pointerType!=='mouse'||motion.matches) return;
       if(!centers.length) {
         const t=title.getBoundingClientRect();
         centers=letters.map(letter=>{
           const r=letter.getBoundingClientRect();
-          return {x:r.left+r.width/2-t.left,y:r.top+r.height/2-t.top};
+          return {x:r.left+r.width/2-t.left,y:r.top+r.height/2-t.top,h:r.height};
         });
       }
       pointer={x:e.clientX,y:e.clientY};
@@ -262,14 +311,14 @@
     });
     title.addEventListener('pointerleave',()=>{pointer=null;update()});
     let ripple=[];
-    title.addEventListener('click',e=>{
-      if(motion.matches || !title.animate) return;
+    function wave(from) {
+      if(motion.matches || paused || !title.animate) return;
       ripple.forEach(effect=>effect.cancel());
-      const from=Math.max(0,letters.indexOf(e.target));
       ripple=letters.map((letter,i)=>letter.animate([
-        {},{transform:'translateY(-.16em) scale(1.06)',color:palette[i%4],offset:.4},{}
-      ],{duration:530,easing:'ease-in-out',delay:Math.abs(i-from)*34}));
-    });
+        {},{transform:'translateY(-.18em) scale(1.09)',color:palette[i%4],offset:.4},{}
+      ],{duration:690,easing:'ease-in-out',delay:Math.abs(i-from)*47}));
+    }
+    title.addEventListener('click',e=>wave(Math.max(0,letters.indexOf(e.target))));
     motion.addEventListener('change',()=>{
       ripple.forEach(effect=>effect.cancel());
       pointer=null; x=y=0;
@@ -282,7 +331,7 @@
     const clamp=n=>Math.min(.94,Math.max(.06,n));
     const point={x:.33,y:.19};
     function inspect() {
-      const size=art.clientWidth*2.15;
+      const size=art.clientWidth*2.4;
       const radius=lens.clientWidth/2;
       lens.style.left=point.x*100+'%';
       lens.style.top=point.y*100+'%';
@@ -318,6 +367,103 @@
       point.y=clamp(point.y+shift[1]*.065);
       inspect();
     });
+    const controls=$('.motion-controls'), pause=$('.pause-motion'), replay=$('.replay-motion');
+    const stroke=$('.sketch path'), pencil=$('.pencil');
+    let drawing=[], countdown, visible=true;
+    function draw() {
+      drawing.forEach(anim=>anim.cancel());
+      if(motion.matches || paused || !pencil.animate) return;
+      // Sample the SVG in screen space to keep the graphite tip on the line at any breakpoint.
+      const matrix=stroke.getScreenCTM();
+      if(!matrix) return;
+      const length=stroke.getTotalLength();
+      const at=t=>stroke.getPointAtLength(t*length).matrixTransform(matrix);
+      const end=at(1);
+      const frames=Array.from({length:85},(_,i)=>{
+        const t=i/84;
+        const pos=at(t);
+        return {transform:`translate(${pos.x-end.x}px,${pos.y-end.y}px) rotate(${Math.sin(3*Math.PI*t)*7}deg)`};
+      });
+      const timing={duration:1570,delay:310,easing:'cubic-bezier(.4,0,.25,1)',fill:'backwards'};
+      drawing=[pencil.animate(frames,timing),stroke.animate([{strokeDashoffset:1},{strokeDashoffset:0}],timing)];
+    }
+    function scheduleWave() {
+      clearTimeout(countdown);
+      if(motion.matches || paused || document.hidden || !visible) return;
+      countdown=setTimeout(()=>{
+        if(!zoomed()&&!pointer&&!dialog.open&&!openMenu()) {
+          wave(0);
+          draw();
+        }
+        scheduleWave();
+      },7200);
+    }
+    function playHero(restart=false) {
+      if(motion.matches || paused || location.hash && !restart) return;
+      if(restart) {
+        ripple.forEach(effect=>effect.cancel());
+        stage.classList.add('reset');
+        void stage.offsetWidth;
+        stage.classList.remove('reset');
+      }
+      sweep();
+      draw();
+      scheduleWave();
+    }
+    function setPaused(value) {
+      paused=value;
+      stage.classList.toggle('paused',value);
+      const label=value?'Resume animation':'Pause animation';
+      pause.setAttribute('aria-label',label);
+      pause.title=label;
+      if(value) {
+        stopSweep();
+        ripple.forEach(a=>a.cancel());
+        drawing.forEach(a=>a.cancel());
+        stage.getAnimations({subtree:true}).forEach(a=>{
+          if(a.effect?.getTiming().iterations!==Infinity && a.playState==='running') a.finish();
+        });
+        pointer=null; centers=[]; x=y=0;
+        for(const l of letters) {
+          l.classList.remove('lit');
+          l.style.removeProperty('--lift');
+          l.style.removeProperty('--stretch');
+        }
+      }
+      scheduleWave();
+      update();
+    }
+    controls.hidden=motion.matches;
+    pause.addEventListener('click',()=>{
+      setPaused(!paused);
+      if(!paused) { wave(0); draw() }
+    });
+    replay.addEventListener('click',()=>{
+      if(zoomed()) toggleLens(false);
+      setPaused(false);
+      playHero(true);
+    });
+    document.addEventListener('visibilitychange',scheduleWave);
+    if('IntersectionObserver' in window) {
+      new IntersectionObserver(([event])=>{
+        visible=event.isIntersecting;
+        scheduleWave();
+      }).observe(stage);
+    }
+    motion.addEventListener('change',()=>{
+      controls.hidden=motion.matches;
+      setPaused(motion.matches);
+    });
+    window.addEventListener('pageshow',e=>{if(e.persisted && scrollY<80) playHero(true)});
+    if(root.classList.contains('loading')) {
+      const observer=new MutationObserver(()=>{
+        if(!root.classList.contains('loading')) {
+          observer.disconnect();
+          playHero();
+        }
+      });
+      observer.observe(root,{attributes:true,attributeFilter:['class']});
+    } else playHero();
   }
   paint();
   if('IntersectionObserver' in window && !motion.matches) {

@@ -15,6 +15,7 @@ ARCHIVE = "publications/index.html"
 BLOG = "blog/index.html"
 CONFERENCES = "conferences/index.html"
 BRAND = "Veera's Research"
+LOGO = "assets/forma.svg"
 ERRORS = []
 
 
@@ -35,6 +36,7 @@ class Page(HTMLParser):
         self.meta, self.text = defaultdict(list), defaultdict(str)
         self.tags, self.active, self.targets = Counter(), set(), set()
         self.rows, self.marks = [], []
+        self.logo_locations = set()
         self.feed((ROOT / path).read_text(encoding="utf-8"))
         self.close()
         self.base = urljoin(urljoin(BASE, path), self.bases[0]) if self.bases else ""
@@ -44,6 +46,8 @@ class Page(HTMLParser):
             check(self.tags[tag] == 1 and tidy(self.text[tag]), f"{path}: expected one nonempty {tag}")
         for tag in ("title", "header", "footer"):
             check(BRAND in self.text[tag], f"{path}: wrong name in {tag}")
+        for location in ("header", "footer", "favicon"):
+            check(location in self.logo_locations, f"{path}: missing {LOGO} in {location}")
         check(self.meta["og:site_name"] == [BRAND], f"{path}: wrong site name")
         check("github" not in self.text["footer"].lower(), f"{path}: GitHub in footer")
         for name in ("viewport", "description", "og:title", "og:description"):
@@ -63,6 +67,8 @@ class Page(HTMLParser):
             return
         if tag == "meta":
             self.meta[a.get("name") or a.get("property")].append(a.get("content", ""))
+        if tag == "link" and "icon" in a.get("rel", "").lower().split() and self.is_logo(a.get("href", "")):
+            self.logo_locations.add("favicon")
         if "id" in a:
             check(a["id"] and a["id"] not in self.ids, f"{self.path}: duplicate or empty id {a['id']}")
             self.ids.add(a["id"])
@@ -70,6 +76,8 @@ class Page(HTMLParser):
             self.used_ids.update(a.get(attr, "").split())
         if tag == "img":
             check("alt" in a and a.get("src"), f"{self.path}: missing alt or src on img")
+            if self.is_logo(a.get("src", "")):
+                self.logo_locations.update(self.active.intersection(("header", "footer")))
             if "mark" in a.get("class", "").split() and a.get("src", "").startswith("assets/marks/"):
                 self.marks.append(a["src"])
         for attr in ("href", "src", "action", "poster"):
@@ -77,6 +85,10 @@ class Page(HTMLParser):
                 self.links.append(a[attr])
         if "srcset" in a and not a["srcset"].startswith("data:"):
             self.links.extend(s.split()[0] for s in a["srcset"].split(",") if s.split())
+
+    @staticmethod
+    def is_logo(url):
+        return urlsplit(urljoin(BASE, url)).path == urlsplit(urljoin(BASE, LOGO)).path
 
     def handle_endtag(self, tag):
         self.active.discard(tag)
@@ -92,6 +104,7 @@ def check_ref(owner, base, link):
         check(False, f"{owner}: empty URL")
         return
     url = urlsplit(urljoin(base, link))
+    check(Path(unquote(url.path)).name != "veera.svg", f"{owner}: retired V logo {link!r}")
     if url.scheme in ("mailto", "tel", "data"):
         return
     if url.netloc != urlsplit(BASE).netloc:
@@ -132,6 +145,13 @@ check(len({tidy(p.text["title"]) for p in pages.values()}) == len(pages), "Dupli
 if ARCHIVE in pages:
     rows = [(p["slug"], str(p["year"]), p["venue"], p["area"]) for p in papers]
     check(Counter(rows) == Counter(pages[ARCHIVE].rows), "Archive rows or filter data differ from publications.json")
+    check(any(row[0] == "textfx" for row in pages[ARCHIVE].rows), "TextFX missing from archive")
+if "index.html" in pages:
+    home = tidy(pages["index.html"].text["main"]).casefold()
+    check("how can we edit text inside an image" not in home, "TextFX spotlight still on home page")
+if "about/index.html" in pages:
+    about = tidy(pages["about/index.html"].text["main"]).casefold()
+    check("why a yaazhi" not in about, "Yaazhi explanation still on About page")
 for path, page in pages.items():
     page.targets = {check_ref(path, page.base or BASE, link) for link in page.links}
 
