@@ -108,7 +108,8 @@ dialog h3 {font-size:18px;margin:32px 0 18px}
 .flight-path path+path {stroke-width:2.6;animation-duration:.25s;animation-delay:1.22s}
 .drawing {top:54%;width:14%;left:27%;transform:translateY(var(--drift,0));transition:transform .5s ease-out;animation:appear .7s .25s both}
 .pencil {position:relative;width:100%;transform-origin:1% 99%;animation:pen 1.3s .15s var(--ease) both}
-.sketch {position:absolute;right:97.5%;width:82%;top:94%;transform:rotate(-3deg);transform-origin:right top}
+/* Anchor the last point of the pencil stroke (197,7) to the graphite tip. */
+.sketch {position:absolute;right:99.15%;width:82%;top:98.95%;transform:translate(1.5%,-7.778%) rotate(var(--angle,-3deg));transform-origin:98.5% 7.778%}
 .sketch path {stroke-width:2;animation-delay:.3s;animation-duration:1.18s}
 .drawing:hover .pencil {animation:write .9s ease-in-out}
 @keyframes hover-flight {0%,100%{transform:translateY(0) rotate(0deg)}40%{transform:translate(2%,-4%) rotate(-2.5deg)}75%{transform:translate(-1%,-1%) rotate(1.3deg)}}
@@ -217,7 +218,7 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
   .hero p {font-size:16.5px;width:24%;top:56%}
   .hero p br {display:none}
   .drawing {left:26%;width:15%;top:55%}
-  .sketch {width:63%;right:96%;top:102%}
+  .sketch {width:62%;--angle:-15deg}
   .bar {gap:32px}
   .bar nav>* {padding-inline:12px}
   .filter select {max-width:177px;font-size:14.5px}
@@ -231,12 +232,13 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
   #mobile-menu {display:flex;flex-direction:column;padding:24px 5vw 38px;max-height:calc(100dvh - var(--bar));overflow:auto}
   #mobile-menu a {padding:16px 0;font-size:25px;border-top:1px solid var(--line)}
   .hero-stage {height:51vw}
+  .hero h1 {font-size:11.6cqw}
   .hero .line-one {top:20%}
   .hero .line-two {top:48%}
   .flight {width:23%}
-  .hero p {width:28%;font-size:15.5px;top:52%}
-  .drawing {left:30%;width:12%;top:53%}
-  .sketch {width:52%;right:95%;top:97%}
+  .hero p {width:26%;font-size:15.5px;top:51%}
+  .drawing {left:28.2%;width:12.2%;top:53%}
+  .sketch {width:60%;--angle:-37deg}
   .split {grid-template-columns:1fr 2.15fr;gap:32px}
   .topic summary {font-size:24px;gap:14px}
   .topic-body {padding-left:32px}
@@ -270,10 +272,10 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
   .hero .line-one {top:19%;left:-.7cqw}
   .hero .line-two {top:42%;right:auto;left:0}
   .flight {top:3%;width:32%;left:auto;right:-2%}
-  .flight-path {width:34%;left:52%;top:2%;transform:rotate(195deg);display:none}
+  .flight-path {display:none}
   .hero p {top:70%;width:60%;font-size:clamp(16px,2.7vw,18px);max-width:345px}
-  .drawing {left:70%;width:26%;top:68%}
-  .sketch {width:75%;right:91%;top:100%;transform:rotate(-17deg)}
+  .drawing {left:70%;width:26%;top:66%}
+  .sketch {width:61%;--angle:-17deg}
   .section-heading {margin-bottom:22px;gap:10px}
   h2 {font-size:32px}
   .section-heading .pill {font-size:14px;padding:8px 12px;gap:6px}
@@ -328,7 +330,7 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
   .hero p {top:60%;width:61%;font-size:16px;line-height:1.4}
   .flight {top:5%;width:35%;right:-1%}
   .drawing {top:61%;left:69%;width:30%}
-  .sketch {width:77%;right:90%;top:100%;transform:rotate(-38deg)}
+  .sketch {width:69%;--angle:-35deg}
   .section-heading h2 {font-size:clamp(23px,6vw,30px)}
   .section-heading .pill {border:0;padding:10px 0 10px 5px;font-size:13.5px;gap:4px}
   .section-heading .pill .icon {width:16px}

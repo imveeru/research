@@ -19,7 +19,7 @@ const byArea = area => papers.filter(p => p.area === area);
 const query = (key, value) => `publications/?${key}=${encodeURIComponent(value)}`;
 const profileURL = p => `publications/${p.slug}/`;
 const venue = p => `${esc(p.venue)} ${p.year}`;
-const type = p => p.venue === 'arXiv preprint' ? 'Preprint' : p.venue === 'IEEE Potentials' ? 'Journal article' : p.venue.startsWith('Advances in') ? 'Book chapter' : p.venue.includes('Posters') || p.venue === 'NeurIPS Creative AI' ? 'Poster' : 'Conference paper';
+const type = p => p.venue === 'arXiv preprint' ? 'Preprint' : p.venue === 'IEEE Potentials' ? 'Journal article' : p.venue.includes('Posters') || p.venue === 'NeurIPS Creative AI' ? 'Poster' : 'Conference paper';
 if (unique(papers.map(p=>p.slug)).length!==papers.length) throw Error('Duplicate slug');
 for (const p of papers) {
   if (!/^[a-z0-9-]+$/.test(p.slug) || !themes.some(([name])=>name===p.area) || !p.authors.length || !p.url.startsWith('https://')) throw Error('Check metadata for '+p.title);
@@ -175,7 +175,7 @@ page('publications/','Publications','Publications','Search all publications by a
 </div>`);
 const conferenceNames = {
   'SIGGRAPH Asia Posters':'SIGGRAPH Asia', 'NeurIPS Creative AI':'NeurIPS Creative AI', 'GECCO Companion':'GECCO',
-  'EvoMUSART':'EvoMUSART', 'SIGGRAPH Posters':'SIGGRAPH', 'IEEE EDUCON':'IEEE EDUCON', 'ACM COMPUTE':'ACM India COMPUTE'
+  'Advances in Communication and Applications':'ERCICA', 'EvoMUSART':'EvoMUSART', 'SIGGRAPH Posters':'SIGGRAPH', 'IEEE EDUCON':'IEEE EDUCON', 'ACM COMPUTE':'ACM India COMPUTE'
 };
 const shortLink = p => `<a class="short-link" href="${profileURL(p)}"><span>${esc(p.title)}</span>${icon('right')}</a>`;
 page('conferences/','Conferences','Conferences','Explore conference papers and posters by year and venue.',`
@@ -184,7 +184,7 @@ page('conferences/','Conferences','Conferences','Explore conference papers and p
   <p class="intro">Papers and posters by year and venue.</p>
   <nav aria-label="Jump to year" class="years">${years.map(y=>`<a href="conferences/#year-${y}" class="pill">${y}</a>`).join('')}</nav>
   ${years.map(y=>{
-    const inYear = papers.filter(p=>p.year===y && conferenceNames[p.venue]);
+    const inYear = papers.filter(p=>(p.conferenceYear ?? p.year)===y && conferenceNames[p.venue]);
     return `<section class="split year-group" id="year-${y}"><h2>${y}</h2><div>
       ${unique(inYear.map(p=>p.venue)).map(v=>`<div class="venue-group reveal"><h3>${conferenceNames[v]}</h3>${inYear.filter(p=>p.venue===v).map(shortLink).join('')}</div>`).join('')}
     </div></section>`;
@@ -210,7 +210,7 @@ page('about/','About','About Forma Research','An independent collection of resea
   </div></section>
 </div>`);
 function citation(p) {
-  const kind = {'Journal article':'article', 'Book chapter':'incollection','Poster':p.venue==='NeurIPS Creative AI'?'misc':'inproceedings', 'Preprint':'misc'}[type(p)] || 'inproceedings';
+  const kind = {'Journal article':'article', 'Poster':p.venue==='NeurIPS Creative AI'?'misc':'inproceedings', 'Preprint':'misc'}[type(p)] || 'inproceedings';
   const field = kind==='article'?'journal':kind==='misc'?'howpublished':'booktitle';
   const entries = { title:`{${p.title}}`, author:p.authors.map(n=>`{${n}}`).join(' and '),[field]:p.venue, year:p.year,doi:p.doi,url:p.url };
   return `@${kind}{${p.slug}-${p.year},\n` + Object.entries(entries).filter(([,v])=>v).map(([k,v])=>`  ${k} = {${String(v).replaceAll('&','\\&')}}`).join(',\n')+'\n}';
