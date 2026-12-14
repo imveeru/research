@@ -277,7 +277,8 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
   .section-heading .pill {font-size:13px;padding-left:0}
 }
 @media(prefers-reduced-motion:reduce) {
-  *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  *,*::before,*::after {transition:none!important;scroll-behavior:auto!important}
+  *:not(.hero-stage.manual *, .page-sweep),*::before,*::after {animation:none!important}
   .reveal.pending {opacity:1;transform:none}
   .feature img,.story img {transform:none!important}
 }

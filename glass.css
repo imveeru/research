@@ -143,7 +143,8 @@ html:not(.loading) .hero-stage:not(.reset) .drawing {animation:appear .35s .22s 
 .motion-controls button:hover {background:#dce9fb;color:#174ea6}
 .motion-controls svg {width:17px;height:17px;stroke-width:2}
 .motion-controls .pause,.motion-controls .play {stroke-width:3}
-.hero-stage:not(.paused) .play,.hero-stage.paused .pause {display:none}
+.hero-stage:not(.paused) .pause-motion .play,.hero-stage.paused .pause {display:none}
+@media(prefers-reduced-motion:no-preference) {.replay-motion .play {display:none}}
 .hero-stage.paused .artwork,.hero-stage.paused i,.hero-stage.paused .artwork::after {animation-play-state:paused!important}
 .hero-stage.paused .sculpture,.hero-stage.paused .letter,.hero-stage.paused .title-row,.hero-stage.paused .flight-path {transform:none}
 @media(min-width:1601px) {.flight-path {width:calc(50vw - 404px);max-width:680px}}
@@ -309,8 +310,9 @@ html:not(.loading) .hero-stage:not(.reset) .drawing {animation:appear .35s .22s 
 @media(prefers-reduced-motion:reduce) {
   .loading .preloader {visibility:hidden}
   .loading :is(.header,.hero-stage) {visibility:visible}
-  .sculpture,.letter,.title-row,.story img,.image img,.pencil,.flight-path {transform:none!important}
-  .motion-controls,.page-sweep {display:none!important}
+  .hero-stage:not(.manual) :is(.sculpture,.letter,.title-row,.pencil,.flight-path),.story img,.image img {transform:none!important}
+  .replay-motion .replay {display:none}
+  .hero-stage.manual :is(.artwork,i) {animation:none!important}
   .pill,.circle,.search-toggle {scale:1!important}
 }
 

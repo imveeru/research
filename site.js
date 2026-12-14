@@ -194,10 +194,10 @@
   const palette=['#4285F4','#EA4335','#FBBC05','#34A853'];
   let glimm, stopSweep=()=>{};
   function loadSweep() {
-    return glimm??=import('https://cdn.jsdelivr.net/npm/glimm@0.5.0/dist/index.js').catch(()=>null);
+    return glimm??=import('https://cdn.jsdelivr.net/npm/glimm@0.5.0/+esm').catch(()=>null);
   }
-  async function sweep() {
-    if (motion.matches || document.hidden) return;
+  async function sweep(manual=false) {
+    if ((motion.matches && !manual) || document.hidden) return;
     stopSweep();
     let done=false, canvas, controller, effect, timeout;
     stopSweep=()=>{
@@ -210,7 +210,7 @@
     };
     const finish=stopSweep;
     const api=await Promise.race([loadSweep(), delay(480)]);
-    if(done || motion.matches || document.hidden) return;
+    if(done || (motion.matches && !manual) || document.hidden) return;
     canvas=document.createElement('canvas');
     canvas.className='page-sweep';
     canvas.setAttribute('aria-hidden','true');
@@ -370,9 +370,9 @@
     const controls=$('.motion-controls'), pause=$('.pause-motion'), replay=$('.replay-motion');
     const stroke=$('.sketch path'), pencil=$('.pencil');
     let drawing=[], countdown, visible=true;
-    function draw() {
+    function draw(manual=false) {
       drawing.forEach(anim=>anim.cancel());
-      if(motion.matches || paused || !pencil.animate) return;
+      if((motion.matches && !manual) || paused || !pencil.animate) return;
       // Sample the SVG in screen space to keep the graphite tip on the line at any breakpoint.
       const matrix=stroke.getScreenCTM();
       if(!matrix) return;
@@ -398,16 +398,17 @@
         scheduleWave();
       },7200);
     }
-    function playHero(restart=false) {
-      if(motion.matches || paused || location.hash && !restart) return;
+    function playHero(restart=false,manual=false) {
+      if((motion.matches && !manual) || paused || (location.hash && !restart)) return;
       if(restart) {
         ripple.forEach(effect=>effect.cancel());
         stage.classList.add('reset');
+        stage.classList.toggle('manual',manual);
         void stage.offsetWidth;
         stage.classList.remove('reset');
       }
-      sweep();
-      draw();
+      sweep(manual);
+      draw(manual);
       scheduleWave();
     }
     function setPaused(value) {
@@ -433,7 +434,16 @@
       scheduleWave();
       update();
     }
-    controls.hidden=motion.matches;
+    // Reduced motion keeps the page still until the visitor requests one play.
+    function syncControls() {
+      const label=motion.matches?'Play animation':'Replay animation';
+      replay.setAttribute('aria-label',label);
+      replay.title=label;
+      $('span',replay).textContent=motion.matches?label:'Replay';
+      pause.hidden=motion.matches;
+      controls.hidden=false;
+    }
+    syncControls();
     pause.addEventListener('click',()=>{
       setPaused(!paused);
       if(!paused) { wave(0); draw() }
@@ -441,7 +451,7 @@
     replay.addEventListener('click',()=>{
       if(zoomed()) toggleLens(false);
       setPaused(false);
-      playHero(true);
+      playHero(true,motion.matches);
     });
     document.addEventListener('visibilitychange',scheduleWave);
     if('IntersectionObserver' in window) {
@@ -451,7 +461,8 @@
       }).observe(stage);
     }
     motion.addEventListener('change',()=>{
-      controls.hidden=motion.matches;
+      stage.classList.remove('manual');
+      syncControls();
       setPaused(motion.matches);
     });
     window.addEventListener('pageshow',e=>{if(e.persisted && scrollY<80) playHero(true)});

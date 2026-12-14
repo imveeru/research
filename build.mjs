@@ -184,7 +184,7 @@ const hero = `<section class="hero" aria-label="Our mission">
     </div>
 
     <div class="motion-controls" role="group" aria-label="Animation controls" hidden>
-      <button type="button" class="replay-motion" aria-label="Replay animation" title="Replay animation">${icon('replay')}<span>Replay</span></button>
+      <button type="button" class="replay-motion" aria-label="Replay animation" title="Replay animation">${icon('replay')}${icon('play')}<span>Replay</span></button>
       <button type="button" class="pause-motion" aria-label="Pause animation" title="Pause animation">${icon('pause')}${icon('play')}</button>
     </div>
   </div>

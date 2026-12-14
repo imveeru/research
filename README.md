@@ -8,7 +8,7 @@ Browse 17 publications by area, venue or year, copy BibTeX citations, or explore
 
 The full-width navigation fades from steel blue to transparent. The four-petal logo, staggered heading and animated pencil return from the original layout. Select the magnifier to inspect the glass Yaazhi. Tap the heading for a colour wave, or use Replay and Pause to control the animation.
 
-The home page and transitions into major sections use [Glimm](https://glimm.dev/) 0.5.0. The site loads the JavaScript module from jsDelivr and uses a CSS sweep if the module or WebGL is unavailable. The rest of the site works independently of that module. Visitors who prefer reduced motion skip these effects.
+The home page and transitions into major sections use [Glimm](https://glimm.dev/) 0.5.0. The site loads the JavaScript module from jsDelivr and uses a CSS sweep if the module or WebGL is unavailable. The rest of the site works independently of that module. With Reduce Motion enabled, animations do not start automatically. Select Play animation to run the introduction once.
 
 [Google Research](https://research.google/) informed the typography and navigation. The site serves Google Sans Flex locally under the [SIL Open Font License](assets/OFL.txt). See the [source notes](sources.md) for publications, articles, illustrations and venue marks.
 
