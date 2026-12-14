@@ -368,8 +368,8 @@
   function draw() {
     drawing.forEach(anim=>anim.cancel());
     if(!pencil.animate || motion.matches) return;
-    // Sample the responsive curve in viewport pixels. The eraser rises only
-    // once the tip has travelled past the paragraph.
+    // Both animations use the same normalized SVG length. Only transform
+    // the pencil positions to screen pixels, so resizing preserves the tip.
     const matrix=stroke.getScreenCTM();
     if(!matrix) return;
     const length=stroke.getTotalLength();

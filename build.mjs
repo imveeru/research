@@ -180,7 +180,7 @@ const hero = `<section class="hero" aria-label="Our mission">
     </svg>
     <div class="drawing" aria-hidden="true">
       <svg class="sketch" viewBox="0 0 400 100" preserveAspectRatio="none" fill="none">
-        <path pathLength="1" vector-effect="non-scaling-stroke" d="M0 65C78 18 147 106 249 76C310 58 319 23 292 29C261 36 263 82 322 55Q372 34 400 0"/>
+        <path pathLength="1" d="M0 65C78 18 147 106 249 76C310 58 319 23 292 29C261 36 263 82 322 55Q372 34 400 0"/>
       </svg>
       <i class="gold-dot"></i>
       <img class="pencil" src="${imageUrl('pencil')}" alt="" width="1672" height="941" fetchpriority="high">
